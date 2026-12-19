@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v8</title>
+<title>PCT 2027 — v9</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -26,6 +26,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
   margin:0;
   padding:0;
   width:100%;
@@ -34,7 +36,7 @@ html,body{
   background:var(--bg);
   color:var(--tx);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  font-size:44px;
+  font-size:30px;
   font-weight:400;
   line-height:1.18;
   overflow-wrap:anywhere;
@@ -52,7 +54,7 @@ button{
   border-radius:var(--rad);
   padding:10px 12px;
   min-height:60px;
-  font-size:28px;
+  font-size:22px;
   font-weight:600;
   line-height:1.15;
   text-align:center;
@@ -80,13 +82,13 @@ button:active{transform:scale(0.98);}
 .title-wrap{min-width:0;}
 .app-title{
   margin:0;
-  font-size:44px;
+  font-size:30px;
   font-weight:700;
   line-height:1.05;
   color:var(--tx);
 }
 .app-ver{
-  font-size:22px;
+  font-size:19px;
   font-weight:700;
   color:var(--acc);
   margin-top:2px;
@@ -109,13 +111,13 @@ main{
 }
 h2{
   margin:6px 0 10px;
-  font-size:44px;
+  font-size:30px;
   font-weight:700;
   line-height:1.1;
 }
 h3{
   margin:10px 0 8px;
-  font-size:30px;
+  font-size:24px;
   font-weight:700;
   line-height:1.15;
   color:var(--acc);
@@ -132,14 +134,14 @@ h3{
 .card-warn{border-color:var(--warn);}
 .card-danger{border-color:var(--danger);background:#261218;}
 
-.primary-text{font-size:44px;font-weight:400;line-height:1.15;}
-.med-text{font-size:30px;font-weight:400;line-height:1.22;}
-.sub-text{font-size:22px;font-weight:400;line-height:1.28;color:var(--mut);}
-.meta-text{font-size:20px;font-weight:700;line-height:1.25;color:var(--mut);}
+.primary-text{font-size:30px;font-weight:400;line-height:1.15;}
+.med-text{font-size:24px;font-weight:400;line-height:1.22;}
+.sub-text{font-size:19px;font-weight:400;line-height:1.28;color:var(--mut);}
+.meta-text{font-size:18px;font-weight:700;line-height:1.25;color:var(--mut);}
 
 .badge{
   display:inline-block;
-  font-size:19px;
+  font-size:18px;
   font-weight:700;
   padding:4px 10px;
   border-radius:8px;
@@ -156,7 +158,7 @@ h3{
 .row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
 .chip-wrap{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
 .chip{
-  font-size:22px;
+  font-size:19px;
   font-weight:700;
   padding:10px 12px;
   min-height:52px;
@@ -168,7 +170,7 @@ h3{
 .chip.active{background:var(--acc);color:var(--ink);border-color:var(--acc);}
 
 .stepper-block{margin-top:8px;}
-.stepper-label{font-size:24px;font-weight:700;color:var(--mut);margin-bottom:4px;}
+.stepper-label{font-size:20px;font-weight:700;color:var(--mut);margin-bottom:4px;}
 .stepper{
   display:grid;
   grid-template-columns:72px 1fr 72px;
@@ -177,7 +179,7 @@ h3{
   width:100%;
 }
 .step-btn{
-  font-size:44px;
+  font-size:30px;
   font-weight:700;
   min-height:66px;
   padding:0;
@@ -186,7 +188,7 @@ h3{
   justify-content:center;
 }
 .step-val{
-  font-size:44px;
+  font-size:30px;
   font-weight:700;
   text-align:center;
   background:var(--bg);
@@ -220,7 +222,7 @@ h3{
   padding:10px 12px;
   border-radius:10px;
   margin-top:8px;
-  font-size:22px;
+  font-size:19px;
   font-weight:700;
   border:2px solid var(--line);
 }
@@ -230,7 +232,7 @@ h3{
 
 .search-input{
   width:100%;
-  font-size:28px;
+  font-size:22px;
   padding:12px 14px;
   min-height:62px;
   background:var(--bg);
@@ -249,7 +251,7 @@ h3{
 }
 .subtab-btn{
   flex:1 1 46%;
-  font-size:22px;
+  font-size:19px;
   min-height:56px;
   padding:8px 10px;
 }
@@ -277,7 +279,7 @@ h3{
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:32px;
+  font-size:25px;
   font-weight:700;
   color:var(--ink);
   background:transparent;
@@ -303,7 +305,7 @@ h3{
 .nav-btn{
   min-height:54px;
   padding:6px 4px;
-  font-size:24px;
+  font-size:20px;
   font-weight:700;
   border-radius:10px;
   background:var(--card);
@@ -323,19 +325,19 @@ h3{
 .compact-stepper{grid-template-columns:72px 1fr 72px;}
 .compact-stepper .step-btn,.compact-stepper .step-val{min-height:60px;}
 .guard-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;}
-.guard-pill{font-size:20px;font-weight:700;padding:6px 10px;border-radius:999px;border:2px solid var(--line);}
+.guard-pill{font-size:18px;font-weight:700;padding:6px 10px;border-radius:999px;border:2px solid var(--line);}
 .mode-switch{margin-bottom:10px;}
-.mode-switch button{font-size:26px;min-height:72px;}
+.mode-switch button{font-size:21px;min-height:72px;}
 .food-card{padding:10px;margin-bottom:10px;}
 
 /* v2 compact Store top so My Pack starts on screen 1 */
 .compact-line{display:grid;grid-template-columns:60px 1fr 60px;gap:6px;align-items:center;}
 .compact-line .step-btn,.compact-line .step-val{min-height:56px;}
-.compact-line .tl{font-size:22px;font-weight:700;color:var(--mut);text-align:center;line-height:1.1;}
+.compact-line .tl{font-size:19px;font-weight:700;color:var(--mut);text-align:center;line-height:1.1;}
 .compact-card .row-2 button{min-height:56px;padding:6px 8px;}
 .mode-switch button{min-height:60px;}
 .mode-switch{margin-bottom:8px;}
-h3.store-cat{margin:4px 0 6px;font-size:24px;}
+h3.store-cat{margin:4px 0 6px;font-size:20px;}
 .meal-lines{margin-top:6px;}
 .meal-line{margin-top:4px;}
 /* v8 Extra Days (green accents, normal body text) */
@@ -351,7 +353,7 @@ h3.store-cat{margin:4px 0 6px;font-size:24px;}
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v8</div>
+    <div class="app-ver">v9</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -529,9 +531,9 @@ function renderStore() {
     + '<button class="step-btn" data-act="days-inc">+</button>'
     + '</div>'
     + '<div class="row-2" style="margin-top:8px;">'
-    + '<button class="' + (state.booster ? "btn-warn" : "btn-ghost") + '" style="font-size:22px;" data-act="toggle-booster">'
+    + '<button class="' + (state.booster ? "btn-warn" : "btn-ghost") + '" style="font-size:19px;" data-act="toggle-booster">'
     + '20-Mi Booster<br>' + (state.booster ? "ON (2,750/d)" : "OFF (2,426/d)") + '</button>'
-    + '<button class="btn-ghost" style="font-size:22px;" data-act="toggle-stop-picker">'
+    + '<button class="btn-ghost" style="font-size:19px;" data-act="toggle-stop-picker">'
     + (state.showStopPicker ? "Hide Stops ▲" : (selStop ? "Stop ▼<br>" + esc(selStop.day) : "Pick Stop ▼"))
     + '</button></div>';
 
@@ -543,7 +545,7 @@ function renderStore() {
     html += '<div class="divider"></div><div class="sub-text" style="margin-bottom:6px;">Tap the stop you are leaving — sets days to the next resupply:</div>';
     for (var si = 0; si < DATA.resupplyStops.length; si++) {
       var st = DATA.resupplyStops[si];
-      html += '<button class="btn-full ' + (si === state.selectedStopIdx ? "btn-acc" : "btn-ghost") + '" style="margin-bottom:6px;text-align:left;font-size:22px;" data-act="pick-stop" data-idx="' + si + '">'
+      html += '<button class="btn-full ' + (si === state.selectedStopIdx ? "btn-acc" : "btn-ghost") + '" style="margin-bottom:6px;text-align:left;font-size:19px;" data-act="pick-stop" data-idx="' + si + '">'
         + esc(st.day) + ' • ' + esc(st.town) + ' (' + st.estDays + 'd)' + (st.isResupplyTarget === false ? ' • meal stop' : '') + '</button>';
     }
   }
@@ -560,8 +562,8 @@ function renderStore() {
 
   // 3. Mode switch
   html += '<div class="row-2 mode-switch">'
-    + '<button class="' + (mode === "pack" ? "btn-acc" : "btn-ghost") + '" data-act="store-mode" data-val="pack">My Pack<br><span style="font-size:19px;">(Tap What I Have)</span></button>'
-    + '<button class="' + (mode === "shop" ? "btn-acc" : "btn-ghost") + '" data-act="store-mode" data-val="shop">Shop<br><span style="font-size:19px;">(Still Needed &amp; Cart)</span></button>'
+    + '<button class="' + (mode === "pack" ? "btn-acc" : "btn-ghost") + '" data-act="store-mode" data-val="pack">My Pack<br><span style="font-size:18px;">(Tap What I Have)</span></button>'
+    + '<button class="' + (mode === "shop" ? "btn-acc" : "btn-ghost") + '" data-act="store-mode" data-val="shop">Shop<br><span style="font-size:18px;">(Still Needed &amp; Cart)</span></button>'
     + '</div>';
 
   var shown;
@@ -570,7 +572,7 @@ function renderStore() {
       + '<button class="btn-acc" data-act="move-cart">Cart → Pack</button>'
       + '<button class="btn-ghost" data-act="clear-cart">Clear Cart</button>'
       + '</div>'
-      + '<button class="btn-full ' + (state.confirmReset ? "btn-danger" : "btn-ghost") + '" style="margin-bottom:6px;font-size:22px;" data-act="reset-store">'
+      + '<button class="btn-full ' + (state.confirmReset ? "btn-danger" : "btn-ghost") + '" style="margin-bottom:6px;font-size:19px;" data-act="reset-store">'
       + (state.confirmReset ? "Tap Again to Zero Pack &amp; Cart" : "Zero Pack &amp; Cart")
       + '</button>';
     var filters = [["needed", "Still Needed"], ["all", "All"], ["cart", "In Cart"], ["pack", "In Pack"], ["backup", "Small-Store Backups"]];
@@ -682,7 +684,7 @@ function renderDates() {
       + '</div>'
       + (st.whey ? '<div class="sub-text"><b>Whey:</b> ' + esc(st.whey) + ' • Next: ' + esc(st.nextStretch) + '</div>' : '')
       + '<div class="sub-text" style="margin-top:4px;">' + esc(st.notes) + '</div>'
-      + '<button class="btn-full btn-ghost" style="margin-top:8px;font-size:22px;" data-act="shop-stop" data-idx="' + i + '">Open in Store Mode (' + st.estDays + 'd)</button>'
+      + '<button class="btn-full btn-ghost" style="margin-top:8px;font-size:19px;" data-act="shop-stop" data-idx="' + i + '">Open in Store Mode (' + st.estDays + 'd)</button>'
       + '</div>';
   }
   return html;
