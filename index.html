@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v10</title>
+<title>PCT 2027 — v11</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -22,7 +22,7 @@
   --danger:#ff6b7a;
   --danger-ink:#260409;
   --blue:#6cb4ff;
-  --rad:12px;
+  --rad:6px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{
@@ -36,7 +36,7 @@ html,body{
   background:var(--bg);
   color:var(--tx);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  font-size:21px;
+  font-size:11px;
   font-weight:400;
   line-height:1.18;
   overflow-wrap:anywhere;
@@ -49,12 +49,12 @@ button,input,select{
 }
 button{
   cursor:pointer;
-  border:2px solid var(--line);
+  border:1px solid var(--line);
   background:var(--card2);
   border-radius:var(--rad);
-  padding:10px 12px;
-  min-height:48px;
-  font-size:17px;
+  padding:5px 6px;
+  min-height:24px;
+  font-size:10px;
   font-weight:600;
   line-height:1.15;
   text-align:center;
@@ -72,80 +72,80 @@ button:active{transform:scale(0.98);}
   top:0;
   z-index:50;
   background:#0b0e14f5;
-  border-bottom:2px solid var(--line);
-  padding:6px 12px;
+  border-bottom:1px solid var(--line);
+  padding:3px 6px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:8px;
+  gap:4px;
 }
-.title-wrap{min-width:0;display:flex;align-items:baseline;gap:8px;}
+.title-wrap{min-width:0;display:flex;align-items:baseline;gap:4px;}
 .app-title{
   margin:0;
-  font-size:19px;
+  font-size:11px;
   font-weight:700;
   line-height:1.05;
   color:var(--tx);
 }
 .app-ver{
-  font-size:13px;
+  font-size:8.5px;
   font-weight:700;
   color:var(--acc);
   margin-top:0;
 }
 .offline-tag{
-  font-size:13px;
+  font-size:8.5px;
   font-weight:700;
   color:var(--ink);
   background:var(--acc);
-  padding:3px 9px;
+  padding:1.5px 4.5px;
   border-radius:999px;
   white-space:nowrap;
   flex-shrink:0;
 }
 
 main{
-  padding:8px 10px 104px;
+  padding:4px 5px 66px;
   width:100%;
   max-width:100%;
 }
 h2{
-  margin:4px 0 8px;
-  font-size:19px;
+  margin:2px 0 4px;
+  font-size:11px;
   font-weight:700;
   line-height:1.1;
 }
 h3{
-  margin:8px 0 6px;
-  font-size:16px;
+  margin:4px 0 3px;
+  font-size:10px;
   font-weight:700;
   line-height:1.15;
   color:var(--acc);
 }
 .card{
   background:var(--card);
-  border:2px solid var(--line);
+  border:1px solid var(--line);
   border-radius:var(--rad);
-  padding:12px;
-  margin-bottom:12px;
+  padding:6px;
+  margin-bottom:6px;
   width:100%;
 }
 .card-accent{border-color:var(--acc);}
 .card-warn{border-color:var(--warn);}
 .card-danger{border-color:var(--danger);background:#261218;}
 
-.primary-text{font-size:21px;font-weight:400;line-height:1.15;}
-.med-text{font-size:19px;font-weight:400;line-height:1.22;}
-.sub-text{font-size:15px;font-weight:400;line-height:1.28;color:var(--mut);}
-.meta-text{font-size:14px;font-weight:700;line-height:1.25;color:var(--mut);}
+.primary-text{font-size:11px;font-weight:400;line-height:1.15;}
+.med-text{font-size:11px;font-weight:400;line-height:1.22;}
+.sub-text{font-size:9.5px;font-weight:400;line-height:1.28;color:var(--mut);}
+.meta-text{font-size:8.5px;font-weight:700;line-height:1.25;color:var(--mut);}
 
 .badge{
   display:inline-block;
-  font-size:14px;
+  font-size:8.5px;
   font-weight:700;
-  padding:4px 10px;
-  border-radius:8px;
-  margin:2px 6px 4px 0;
+  padding:2px 5px;
+  border-radius:4px;
+  margin:1px 3px 2px 0;
   background:var(--card2);
   color:var(--tx);
   border:1px solid var(--line);
@@ -155,47 +155,47 @@ h3{
 .badge-danger{background:#47141d;color:#ff9aa4;border-color:var(--danger);}
 .badge-blue{background:#132a47;color:#a8d4ff;border-color:var(--blue);}
 
-.row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
-.chip-wrap{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;}
+.chip-wrap{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0;}
 .chip{
-  font-size:15px;
+  font-size:9.5px;
   font-weight:700;
-  padding:10px 12px;
-  min-height:44px;
+  padding:5px 6px;
+  min-height:22px;
   border-radius:999px;
   background:var(--card2);
-  border:2px solid var(--line);
+  border:1px solid var(--line);
   color:var(--tx);
 }
 .chip.active{background:var(--acc);color:var(--ink);border-color:var(--acc);}
 
-.stepper-block{margin-top:8px;}
-.stepper-label{font-size:16px;font-weight:700;color:var(--mut);margin-bottom:4px;}
+.stepper-block{margin-top:4px;}
+.stepper-label{font-size:9.5px;font-weight:700;color:var(--mut);margin-bottom:2px;}
 .stepper{
   display:grid;
-  grid-template-columns:56px 1fr 56px;
-  gap:8px;
+  grid-template-columns:30px 1fr 30px;
+  gap:4px;
   align-items:center;
   width:100%;
 }
 .step-btn{
-  font-size:21px;
+  font-size:11px;
   font-weight:700;
-  min-height:48px;
+  min-height:24px;
   padding:0;
   display:flex;
   align-items:center;
   justify-content:center;
 }
 .step-val{
-  font-size:21px;
+  font-size:11px;
   font-weight:700;
   text-align:center;
   background:var(--bg);
-  border:2px solid var(--line);
+  border:1px solid var(--line);
   border-radius:var(--rad);
-  padding:6px 4px;
-  min-height:48px;
+  padding:3px 2px;
+  min-height:24px;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -205,12 +205,12 @@ h3{
 
 .progress-track{
   width:100%;
-  height:20px;
+  height:10px;
   background:var(--bg);
-  border:2px solid var(--line);
+  border:1px solid var(--line);
   border-radius:999px;
   overflow:hidden;
-  margin:8px 0;
+  margin:4px 0;
 }
 .progress-fill{
   height:100%;
@@ -219,12 +219,12 @@ h3{
 }
 
 .guard-box{
-  padding:10px 12px;
-  border-radius:10px;
-  margin-top:8px;
-  font-size:15px;
+  padding:5px 6px;
+  border-radius:5px;
+  margin-top:4px;
+  font-size:9.5px;
   font-weight:700;
-  border:2px solid var(--line);
+  border:1px solid var(--line);
 }
 .guard-ok{background:#102b20;border-color:var(--acc);color:#9bf7d1;}
 .guard-warn{background:#332609;border-color:var(--warn);color:#ffe08a;}
@@ -232,58 +232,58 @@ h3{
 
 .search-input{
   width:100%;
-  font-size:17px;
-  padding:12px 14px;
-  min-height:48px;
+  font-size:10px;
+  padding:6px 7px;
+  min-height:24px;
   background:var(--bg);
   color:var(--tx);
-  border:2px solid var(--line);
+  border:1px solid var(--line);
   border-radius:var(--rad);
-  margin-bottom:10px;
+  margin-bottom:5px;
 }
 .search-input:focus{outline:none;border-color:var(--acc);}
 
 .subtabs{
   display:flex;
   flex-wrap:wrap;
-  gap:8px;
-  margin-bottom:12px;
+  gap:4px;
+  margin-bottom:6px;
 }
 .subtab-btn{
   flex:1 1 46%;
-  font-size:15px;
-  min-height:46px;
-  padding:8px 10px;
+  font-size:9.5px;
+  min-height:23px;
+  padding:4px 5px;
 }
 .subtab-btn.active{background:var(--acc);color:var(--ink);border-color:var(--acc);}
 
 .check-row{
   display:flex;
   align-items:flex-start;
-  gap:12px;
+  gap:6px;
   width:100%;
   text-align:left;
   background:var(--card);
-  border:2px solid var(--line);
+  border:1px solid var(--line);
   border-radius:var(--rad);
-  padding:12px;
-  margin-bottom:10px;
+  padding:6px;
+  margin-bottom:5px;
 }
 .check-row.done{border-color:var(--acc);background:#10241c;}
 .check-box{
   flex-shrink:0;
-  width:46px;
-  height:46px;
-  border-radius:10px;
-  border:3px solid var(--acc);
+  width:23px;
+  height:23px;
+  border-radius:5px;
+  border:2px solid var(--acc);
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:20px;
+  font-size:10px;
   font-weight:700;
   color:var(--ink);
   background:transparent;
-  margin-top:4px;
+  margin-top:2px;
 }
 .check-row.done .check-box{background:var(--acc);}
 .check-body{min-width:0;flex:1;}
@@ -295,22 +295,22 @@ h3{
   bottom:0;
   z-index:60;
   background:#0b0e14fa;
-  border-top:2px solid var(--line);
-  padding:4px 6px calc(4px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);
+  padding:2px 3px calc(2px + env(safe-area-inset-bottom));
   display:flex;
   flex-direction:column;
-  gap:4px;
+  gap:2px;
 }
-.nav-row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}
+.nav-row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;}
 .nav-btn{
-  min-height:38px;
-  padding:4px 4px;
-  font-size:14px;
+  min-height:24px;
+  padding:2px 2px;
+  font-size:9.5px;
   font-weight:700;
-  border-radius:10px;
+  border-radius:5px;
   background:var(--card);
   color:var(--mut);
-  border:2px solid var(--line);
+  border:1px solid var(--line);
 }
 .nav-btn.active{
   background:var(--acc);
@@ -318,30 +318,30 @@ h3{
   border-color:var(--acc);
 }
 
-.divider{height:2px;background:var(--line);margin:10px 0;}
+.divider{height:1px;background:var(--line);margin:5px 0;}
 
-.store-h2{margin:2px 0 8px;}
-.compact-card{padding:10px;margin-bottom:8px;}
-.compact-stepper{grid-template-columns:56px 1fr 56px;}
-.compact-stepper .step-btn,.compact-stepper .step-val{min-height:48px;}
-.guard-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;}
-.guard-pill{font-size:14px;font-weight:700;padding:6px 10px;border-radius:999px;border:2px solid var(--line);}
-.mode-switch{margin-bottom:10px;}
-.mode-switch button{font-size:17px;min-height:52px;}
-.food-card{padding:10px;margin-bottom:10px;}
+.store-h2{margin:1px 0 4px;}
+.compact-card{padding:5px;margin-bottom:4px;}
+.compact-stepper{grid-template-columns:30px 1fr 30px;}
+.compact-stepper .step-btn,.compact-stepper .step-val{min-height:24px;}
+.guard-row{display:flex;flex-wrap:wrap;gap:3px;margin:0 0 4px;}
+.guard-pill{font-size:8.5px;font-weight:700;padding:3px 5px;border-radius:999px;border:1px solid var(--line);}
+.mode-switch{margin-bottom:5px;}
+.mode-switch button{font-size:10px;min-height:26px;}
+.food-card{padding:5px;margin-bottom:5px;}
 
 /* v2 compact Store top so My Pack starts on screen 1 */
-.compact-line{display:grid;grid-template-columns:60px 1fr 60px;gap:6px;align-items:center;}
-.compact-line .step-btn,.compact-line .step-val{min-height:48px;}
-.compact-line .tl{font-size:15px;font-weight:700;color:var(--mut);text-align:center;line-height:1.1;}
-.compact-card .row-2 button{min-height:48px;padding:6px 8px;}
-.mode-switch button{min-height:52px;}
-.mode-switch{margin-bottom:8px;}
-h3.store-cat{margin:4px 0 6px;font-size:16px;}
-.meal-lines{margin-top:6px;}
-.meal-line{margin-top:4px;}
+.compact-line{display:grid;grid-template-columns:32px 1fr 32px;gap:3px;align-items:center;}
+.compact-line .step-btn,.compact-line .step-val{min-height:24px;}
+.compact-line .tl{font-size:9.5px;font-weight:700;color:var(--mut);text-align:center;line-height:1.1;}
+.compact-card .row-2 button{min-height:24px;padding:3px 4px;}
+.mode-switch button{min-height:26px;}
+.mode-switch{margin-bottom:4px;}
+h3.store-cat{margin:2px 0 3px;font-size:10px;}
+.meal-lines{margin-top:3px;}
+.meal-line{margin-top:2px;}
 /* v8 Extra Days (green accents, normal body text) */
-.extra-head{color:#4ade80;margin-top:18px;}
+.extra-head{color:#4ade80;margin-top:9px;}
 .extra-card{border-color:#4ade80;}
 .extra-title{color:#86efac;}
 .extra-badge{background:#0f2e1c;color:#86efac;border-color:#4ade80;}
@@ -353,7 +353,7 @@ h3.store-cat{margin:4px 0 6px;font-size:16px;}
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v10</div>
+    <div class="app-ver">v11</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -530,22 +530,22 @@ function renderStore() {
     + '<div style="text-align:center;"><div class="tl">Target Days</div><div class="step-val has-val" id="target-days-val">' + m.days + 'd</div></div>'
     + '<button class="step-btn" data-act="days-inc">+</button>'
     + '</div>'
-    + '<div class="row-2" style="margin-top:8px;">'
-    + '<button class="' + (state.booster ? "btn-warn" : "btn-ghost") + '" style="font-size:15px;" data-act="toggle-booster">'
+    + '<div class="row-2" style="margin-top:4px;">'
+    + '<button class="' + (state.booster ? "btn-warn" : "btn-ghost") + '" style="font-size:9.5px;" data-act="toggle-booster">'
     + '20-Mi Booster<br>' + (state.booster ? "ON (2,750/d)" : "OFF (2,426/d)") + '</button>'
-    + '<button class="btn-ghost" style="font-size:15px;" data-act="toggle-stop-picker">'
+    + '<button class="btn-ghost" style="font-size:9.5px;" data-act="toggle-stop-picker">'
     + (state.showStopPicker ? "Hide Stops ▲" : (selStop ? "Stop ▼<br>" + esc(selStop.day) : "Pick Stop ▼"))
     + '</button></div>';
 
   if (selStop) {
-    html += '<div class="sub-text" style="margin-top:6px;"><b>' + esc(selStop.day) + ' — ' + esc(selStop.town) + '</b>'
+    html += '<div class="sub-text" style="margin-top:3px;"><b>' + esc(selStop.day) + ' — ' + esc(selStop.town) + '</b>'
       + (selStop.nextResupply ? '<br>Next stop: ' + esc(selStop.nextResupply) + ' (' + selStop.estDays + 'd)' : '') + '</div>';
   }
   if (state.showStopPicker) {
-    html += '<div class="divider"></div><div class="sub-text" style="margin-bottom:6px;">Tap the stop you are leaving — sets days to the next resupply:</div>';
+    html += '<div class="divider"></div><div class="sub-text" style="margin-bottom:3px;">Tap the stop you are leaving — sets days to the next resupply:</div>';
     for (var si = 0; si < DATA.resupplyStops.length; si++) {
       var st = DATA.resupplyStops[si];
-      html += '<button class="btn-full ' + (si === state.selectedStopIdx ? "btn-acc" : "btn-ghost") + '" style="margin-bottom:6px;text-align:left;font-size:15px;" data-act="pick-stop" data-idx="' + si + '">'
+      html += '<button class="btn-full ' + (si === state.selectedStopIdx ? "btn-acc" : "btn-ghost") + '" style="margin-bottom:3px;text-align:left;font-size:9.5px;" data-act="pick-stop" data-idx="' + si + '">'
         + esc(st.day) + ' • ' + esc(st.town) + ' (' + st.estDays + 'd)' + (st.isResupplyTarget === false ? ' • meal stop' : '') + '</button>';
     }
   }
@@ -557,22 +557,22 @@ function renderStore() {
     + '<div class="guard-pill ' + (evooOver ? "guard-danger" : "guard-ok") + '" id="guard-evoo">EVOO: ' + m.evooPerDay.toFixed(1) + ' / 2 tsp/day' + (evooOver ? ' — OVER!' : '') + '</div>'
     + '<div class="guard-pill guard-ok">Garlic-Free</div>'
     + '</div>';
-  if (fishOver) html += '<div class="guard-box guard-danger" style="margin:0 0 8px;">Fish pouches over 3 per week — remove fish!</div>';
-  if (evooOver) html += '<div class="guard-box guard-danger" style="margin:0 0 8px;">EVOO over 2 tsp/day — remove olive oil!</div>';
+  if (fishOver) html += '<div class="guard-box guard-danger" style="margin:0 0 4px;">Fish pouches over 3 per week — remove fish!</div>';
+  if (evooOver) html += '<div class="guard-box guard-danger" style="margin:0 0 4px;">EVOO over 2 tsp/day — remove olive oil!</div>';
 
   // 3. Mode switch
   html += '<div class="row-2 mode-switch">'
-    + '<button class="' + (mode === "pack" ? "btn-acc" : "btn-ghost") + '" data-act="store-mode" data-val="pack">My Pack<br><span style="font-size:14px;">(Tap What I Have)</span></button>'
-    + '<button class="' + (mode === "shop" ? "btn-acc" : "btn-ghost") + '" data-act="store-mode" data-val="shop">Shop<br><span style="font-size:14px;">(Still Needed &amp; Cart)</span></button>'
+    + '<button class="' + (mode === "pack" ? "btn-acc" : "btn-ghost") + '" data-act="store-mode" data-val="pack">My Pack<br><span style="font-size:8.5px;">(Tap What I Have)</span></button>'
+    + '<button class="' + (mode === "shop" ? "btn-acc" : "btn-ghost") + '" data-act="store-mode" data-val="shop">Shop<br><span style="font-size:8.5px;">(Still Needed &amp; Cart)</span></button>'
     + '</div>';
 
   var shown;
   if (mode === "shop") {
-    html += '<div class="row-2" style="margin-bottom:8px;">'
+    html += '<div class="row-2" style="margin-bottom:4px;">'
       + '<button class="btn-acc" data-act="move-cart">Cart → Pack</button>'
       + '<button class="btn-ghost" data-act="clear-cart">Clear Cart</button>'
       + '</div>'
-      + '<button class="btn-full ' + (state.confirmReset ? "btn-danger" : "btn-ghost") + '" style="margin-bottom:6px;font-size:15px;" data-act="reset-store">'
+      + '<button class="btn-full ' + (state.confirmReset ? "btn-danger" : "btn-ghost") + '" style="margin-bottom:3px;font-size:9.5px;" data-act="reset-store">'
       + (state.confirmReset ? "Tap Again to Zero Pack &amp; Cart" : "Zero Pack &amp; Cart")
       + '</button>';
     var filters = [["needed", "Still Needed"], ["all", "All"], ["cart", "In Cart"], ["pack", "In Pack"], ["backup", "Small-Store Backups"]];
@@ -615,7 +615,7 @@ function renderStore() {
     html += '<div class="' + cardCls + '">'
       + '<div class="med-text" style="font-weight:700;">' + esc(it.name) + '</div>'
       + packStepper(it, p, mode === "pack" ? "In My Pack" : "In Pack")
-      + '<div style="margin:4px 0 2px;">'
+      + '<div style="margin:2px 0 1px;">'
       + '<span class="badge">' + esc(it.unit) + '</span>'
       + (!it.isBackup && need > 0 ? '<span class="badge ' + (rem === 0 ? 'badge-ok' : 'badge-warn') + '">' + (rem === 0 ? 'Covered (' + need + ')' : 'Need ' + rem + ' more (of ' + need + ')') + '</span>' : '')
       + (it.isBackup ? '<span class="badge badge-warn">SMALL-STORE BACKUP</span>' : '')
@@ -631,7 +631,7 @@ function renderStore() {
         + '<button class="step-btn" style="border-color:var(--blue);color:var(--blue);" data-act="step" data-bag="cart" data-id="' + it.id + '" data-d="1">+</button>'
         + '</div></div>';
     }
-    html += '<div class="sub-text" style="margin-top:8px;">' + it.kcal + ' kcal • ' + it.oz + ' oz • ' + esc(it.notes) + '</div>'
+    html += '<div class="sub-text" style="margin-top:4px;">' + it.kcal + ' kcal • ' + it.oz + ' oz • ' + esc(it.notes) + '</div>'
       + '</div>';
   }
   return html;
@@ -639,20 +639,20 @@ function renderStore() {
 
 function renderBoxes() {
   var html = '<h2>Start Kit + 8 Boxes</h2>'
-    + '<div class="sub-text" style="margin-bottom:10px;">Start Kit + 8 Boxes (v20) — tap to track status.</div>';
+    + '<div class="sub-text" style="margin-bottom:5px;">Start Kit + 8 Boxes (v20) — tap to track status.</div>';
   for (var i = 0; i < DATA.boxes.length; i++) {
     var b = DATA.boxes[i];
     var st = state.boxStatus[b.id] || {};
     html += '<div class="card ' + (st.pickedUp ? 'card-accent' : '') + '">'
       + '<div class="med-text" style="font-weight:700;">' + esc(b.label) + ' — ' + esc(b.location) + '</div>'
-      + '<div style="margin:6px 0;">'
+      + '<div style="margin:3px 0;">'
       + '<span class="badge badge-ok">' + esc(b.date) + '</span>'
       + '<span class="badge">Mi ' + esc(b.mile) + '</span>'
       + (b.whey ? '<span class="badge badge-blue">Whey: ' + esc(b.whey) + '</span>' : '')
       + '</div>'
       + '<div class="sub-text"><b>Contents:</b> ' + esc(b.contents) + '</div>'
-      + (b.townBuy ? '<div class="sub-text" style="margin-top:6px;"><b>Buy in Town:</b> ' + esc(b.townBuy) + '</div>' : '')
-      + '<div class="chip-wrap" style="margin-top:10px;">'
+      + (b.townBuy ? '<div class="sub-text" style="margin-top:3px;"><b>Buy in Town:</b> ' + esc(b.townBuy) + '</div>' : '')
+      + '<div class="chip-wrap" style="margin-top:5px;">'
       + '<button class="chip ' + (st.packed ? 'active' : '') + '" data-act="box-flag" data-id="' + b.id + '" data-flag="packed">' + (st.packed ? '✓ ' : '') + 'Packed</button>'
       + '<button class="chip ' + (st.shipped ? 'active' : '') + '" data-act="box-flag" data-id="' + b.id + '" data-flag="shipped">' + (st.shipped ? '✓ ' : '') + 'Shipped</button>'
       + '<button class="chip ' + (st.pickedUp ? 'active' : '') + '" data-act="box-flag" data-id="' + b.id + '" data-flag="pickedUp">' + (st.pickedUp ? '✓ ' : '') + 'Picked Up</button>'
@@ -663,7 +663,7 @@ function renderBoxes() {
 
 function renderDates() {
   var html = '<h2>2027 Resupply &amp; Dates</h2>'
-    + '<div class="sub-text" style="margin-bottom:8px;">2027 Resupply &amp; Dates (v20)</div>'
+    + '<div class="sub-text" style="margin-bottom:4px;">2027 Resupply &amp; Dates (v20)</div>'
     + '<input class="search-input" type="search" id="resupply-search" placeholder="Search town, date, box..." value="' + esc(state.resupplyQuery) + '">';
   var q = state.resupplyQuery.trim().toLowerCase();
   var lastSec = "";
@@ -677,14 +677,14 @@ function renderDates() {
     var isBox = st.action.toUpperCase().indexOf("BOX") !== -1;
     html += '<div class="card ' + (isBox ? 'card-accent' : '') + '">'
       + '<div class="med-text" style="font-weight:700;">' + esc(st.town) + '</div>'
-      + '<div style="margin:4px 0;">'
+      + '<div style="margin:2px 0;">'
       + '<span class="badge badge-ok">' + esc(st.day) + ' • ' + esc(st.date) + '</span>'
       + '<span class="badge">Mi ' + esc(st.mile) + '</span>'
       + '<span class="badge ' + (isBox ? 'badge-warn' : 'badge-blue') + '">' + esc(st.action) + '</span>'
       + '</div>'
       + (st.whey ? '<div class="sub-text"><b>Whey:</b> ' + esc(st.whey) + ' • Next: ' + esc(st.nextStretch) + '</div>' : '')
-      + '<div class="sub-text" style="margin-top:4px;">' + esc(st.notes) + '</div>'
-      + '<button class="btn-full btn-ghost" style="margin-top:8px;font-size:15px;" data-act="shop-stop" data-idx="' + i + '">Open in Store Mode (' + st.estDays + 'd)</button>'
+      + '<div class="sub-text" style="margin-top:2px;">' + esc(st.notes) + '</div>'
+      + '<button class="btn-full btn-ghost" style="margin-top:4px;font-size:9.5px;" data-act="shop-stop" data-idx="' + i + '">Open in Store Mode (' + st.estDays + 'd)</button>'
       + '</div>';
   }
   return html;
@@ -700,7 +700,7 @@ function renderMeals() {
   }
   var n = DATA.mealDays.length || 7;
   var html = '<h2>7-Day Meal Rotation</h2>'
-    + '<div class="sub-text" style="margin-bottom:8px;">7-Day Meal Rotation (v20)</div>'
+    + '<div class="sub-text" style="margin-bottom:4px;">7-Day Meal Rotation (v20)</div>'
     + '<div class="card"><button class="btn-full ' + (state.booster ? "btn-warn" : "btn-ghost") + '" data-act="toggle-booster">'
     + '20-Mi Booster: ' + (state.booster ? "ON (Tahoe+)" : "OFF (SoCal/Sierra)")
     + '</button></div>'
@@ -717,7 +717,7 @@ function renderMeals() {
     var dp = day.baseProt + (state.booster ? day.boostProt : 0);
     html += '<div class="card">'
       + '<div class="med-text" style="font-weight:700;color:var(--acc);">' + esc(day.title) + '</div>'
-      + '<div style="margin:4px 0 8px;">'
+      + '<div style="margin:2px 0 4px;">'
       + '<span class="badge badge-ok">' + dk + ' kcal</span>'
       + '<span class="badge">' + doz.toFixed(1) + ' oz</span>'
       + '<span class="badge">' + Math.round(dp) + 'g prot</span>'
@@ -728,7 +728,7 @@ function renderMeals() {
         + '<div class="med-text" style="font-weight:700;">' + esc(ml.meal) + ' <span class="meta-text">(' + ml.kcal + ' kcal)</span></div>'
         + '<div class="sub-text meal-menu">' + esc(ml.menu).replace(/\n/g, "<br>") + '</div>'
         + (ml.lines ? '<div class="sub-text meal-lines">' + ml.lines.map(function(l) { return '<div class="meal-line">' + esc(l) + '</div>'; }).join("") + '</div>' : '')
-        + (ml.booster ? '<div class="sub-text" style="color:' + (state.booster ? '#ffd87a' : 'var(--mut)') + ';margin-top:4px;"><b>Booster:</b> ' + esc(ml.booster) + '</div>' : '');
+        + (ml.booster ? '<div class="sub-text" style="color:' + (state.booster ? '#ffd87a' : 'var(--mut)') + ';margin-top:2px;"><b>Booster:</b> ' + esc(ml.booster) + '</div>' : '');
     }
     html += '</div>';
   }
@@ -742,19 +742,19 @@ function renderMeals() {
       var rc = xd.recipes[xi];
       html += '<div class="card extra-card extra-recipe">'
         + '<div class="med-text extra-title" style="font-weight:700;">' + (xi + 1) + '. ' + esc(rc.title) + '</div>'
-        + '<div style="margin:6px 0 8px;">'
+        + '<div style="margin:3px 0 4px;">'
         + '<span class="badge extra-badge">' + esc(rc.macros) + '</span>'
         + (rc.macros2 ? '<span class="badge extra-badge">' + esc(rc.macros2) + '</span>' : '')
         + (rc.tag ? '<span class="badge extra-badge">' + esc(rc.tag) + '</span>' : '')
         + '</div>'
-        + '<div class="sub-text extra-body" style="margin-top:4px;"><b>Ingredients:</b> ' + esc(rc.ingredients) + '</div>'
-        + '<div class="sub-text extra-body" style="margin-top:6px;"><b>Prep:</b> ' + esc(rc.prep) + '</div>'
+        + '<div class="sub-text extra-body" style="margin-top:2px;"><b>Ingredients:</b> ' + esc(rc.ingredients) + '</div>'
+        + '<div class="sub-text extra-body" style="margin-top:3px;"><b>Prep:</b> ' + esc(rc.prep) + '</div>'
         + '</div>';
     }
     if (xd.notes && xd.notes.length) {
       html += '<div class="card extra-card extra-notes">';
       for (var ni = 0; ni < xd.notes.length; ni++) {
-        html += '<div class="sub-text extra-body"' + (ni ? ' style="margin-top:8px;"' : '') + '><b class="extra-title">' + esc(xd.notes[ni][0]) + ':</b> ' + esc(xd.notes[ni][1]) + '</div>';
+        html += '<div class="sub-text extra-body"' + (ni ? ' style="margin-top:4px;"' : '') + '><b class="extra-title">' + esc(xd.notes[ni][0]) + ':</b> ' + esc(xd.notes[ni][1]) + '</div>';
       }
       html += '</div>';
     }
@@ -782,7 +782,7 @@ function renderPlan() {
   var foodLb = totOz / 16;
 
   var html = '<h2>Food &amp; Weight Planner</h2>'
-    + '<div class="sub-text" style="margin-bottom:8px;">Food &amp; Weight Planner (v20)</div>'
+    + '<div class="sub-text" style="margin-bottom:4px;">Food &amp; Weight Planner (v20)</div>'
     + '<div class="card card-accent">'
     + '<div class="stepper-label">Days of Food (1–10)</div>'
     + '<div class="stepper">'
@@ -809,7 +809,7 @@ function renderPlan() {
     if (r.it.cat !== lastCat) { lastCat = r.it.cat; html += '<h3>' + esc(lastCat) + '</h3>'; }
     html += '<div class="card">'
       + '<div class="med-text" style="font-weight:700;">' + esc(r.it.name) + '</div>'
-      + '<div style="margin:4px 0;">'
+      + '<div style="margin:2px 0;">'
       + '<span class="badge badge-ok">Qty: ' + r.q + ' × ' + esc(r.it.unit) + '</span>'
       + '<span class="badge">' + Math.round(r.k) + ' kcal</span>'
       + '<span class="badge">' + r.oz.toFixed(1) + ' oz</span>'
@@ -821,7 +821,7 @@ function renderPlan() {
 
 function renderShoppingList(items, mapKey, queryKey, inputId, subtitle) {
   var q = (state[queryKey] || "").trim().toLowerCase();
-  var html = '<div class="sub-text" style="margin-bottom:8px;">' + esc(subtitle) + '</div>'
+  var html = '<div class="sub-text" style="margin-bottom:4px;">' + esc(subtitle) + '</div>'
     + '<input class="search-input" type="search" id="' + inputId + '" placeholder="Search item, brand, avoid..." value="' + esc(state[queryKey]) + '">';
   var lastPart = "";
   for (var i = 0; i < items.length; i++) {
@@ -833,7 +833,7 @@ function renderShoppingList(items, mapKey, queryKey, inputId, subtitle) {
       + '<div class="check-box">' + (done ? '✓' : '') + '</div>'
       + '<div class="check-body">'
       + '<div class="med-text" style="font-weight:700;">' + esc(x.item) + '</div>'
-      + '<div style="margin:4px 0;">'
+      + '<div style="margin:2px 0;">'
       + (x.cat ? '<span class="badge">' + esc(x.cat) + '</span>' : '')
       + (x.q4 ? '<span class="badge badge-ok">4d: ' + esc(x.q4) + '</span>' : '')
       + (x.q6 ? '<span class="badge badge-blue">6–7d: ' + esc(x.q6) + '</span>' : '')
@@ -857,7 +857,7 @@ function renderLists() {
 
   if (state.listsSub === "pocket") {
     var q = state.pocketQuery.trim().toLowerCase();
-    html += '<div class="sub-text" style="margin-bottom:8px;">Pocket (2) — In-Store Phone Pocket Card v25</div>'
+    html += '<div class="sub-text" style="margin-bottom:4px;">Pocket (2) — In-Store Phone Pocket Card v25</div>'
       + '<input class="search-input" type="search" id="pocket-search" placeholder="Search pocket card..." value="' + esc(state.pocketQuery) + '">';
     var lastCat = "";
     for (var i = 0; i < DATA.pocketCard.length; i++) {
@@ -869,7 +869,7 @@ function renderLists() {
         + '<div class="check-box">' + (done ? '✓' : '') + '</div>'
         + '<div class="check-body">'
         + '<div class="med-text" style="font-weight:700;">' + esc(x.item) + '</div>'
-        + '<div style="margin:4px 0;">'
+        + '<div style="margin:2px 0;">'
         + '<span class="badge">' + esc(x.aisle) + '</span>'
         + (x.q4 ? '<span class="badge badge-ok">4d: ' + esc(x.q4) + '</span>' : '')
         + (x.q6 ? '<span class="badge badge-blue">6–7d: ' + esc(x.q6) + '</span>' : '')
