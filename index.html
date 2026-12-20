@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v18</title>
+<title>PCT 2027 — v19</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -416,6 +416,10 @@ table.mil tr.mil-hit td{outline:1px solid #f5c451;outline-offset:-1px;}
 .act-live{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;padding:3px 5px;margin-bottom:4px;font-size:9.5px;line-height:1.3;}
 .card.act-passed{opacity:0.5;}
 .card.act-next{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset;}
+/* v19: My Pack auto banner */
+.pack-auto{padding:3px 5px;margin-bottom:4px;font-size:9.5px;line-height:1.3;display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;}
+.pack-auto .btn-ghost{font-size:8.5px;min-height:22px;padding:2px 5px;white-space:nowrap;}
+.tgt-note{font-size:8.5px;color:var(--mut);text-align:center;margin-top:1px;}
 .act-recalc{font-size:10px;font-weight:700;color:var(--acc);margin:1px 0;}
 .badge-passed{opacity:0.9;}
 table.mil tr.mil-here td{background:#10283a;}
@@ -427,7 +431,7 @@ table.mil tr.mil-here td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v18</div>
+    <div class="app-ver">v19</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -537,7 +541,96 @@ function autoQtyForItem(item, days, booster) {
   return Math.round(q * 10) / 10;
 }
 
+// ======================= v19: My Pack auto-calculation =======================
+// My Pack is derived:  auto amount for the active basis  +  per-item manual +/- tweak.
+// Basis = selected Start stop + Target Days (plan), or Actual MM (food left in pack).
+function packR1(x) { return Math.round(x * 10) / 10; }
+function packBasisKey() {
+  var C = actCompute();
+  if (C) {
+    var left = C.food ? C.food.left : 0;
+    return ["A", C.mm, C.day, packR1(left), state.booster ? 1 : 0].join("|");
+  }
+  return ["P", state.selectedStopIdx, state.targetDays, state.booster ? 1 : 0].join("|");
+}
+function packAutoMap() {
+  var out = {};
+  var C = actCompute();
+  var kit = null, left = null;
+  if (C) {
+    left = C.food ? Math.max(0, C.food.left) : 0;
+  } else if (isDay1Stop(state.selectedStopIdx)) {
+    kit = DATA.startKitPack || {};
+    // Target Days changed away from the planned Day 1 stretch -> use per-day amounts instead
+    if (Number(state.targetDays) !== Number(DATA.resupplyStops[state.selectedStopIdx].estDays || 2)) kit = null;
+  }
+  var days = Math.max(0, Number(state.targetDays) || 0);
+  for (var i = 0; i < DATA.foodItems.length; i++) {
+    var it = DATA.foodItems[i];
+    var q;
+    if (kit) {
+      // Start Kit is a ~4-day carry; scale it down by the share of food already eaten.
+      var k = Number(kit[it.id] || 0);
+      if (C) {
+        // Actual MM inside the Day 1 stretch: Start Kit scaled by the share of its carry still left
+        var carry = (C.food && C.food.carry) || 2;
+        q = k * Math.min(1, left / carry);
+        if (Math.abs(left - Math.round(left)) < 0.001) q = Math.round(q * 2) / 2;
+      } else q = k;
+    } else if (C) {
+      q = autoQtyForItem(it, left, state.booster);
+      // whole days left -> whole units, matching the "Need" badges (which round up)
+      if (Math.abs(left - Math.round(left)) < 0.001) q = Math.ceil(q - 0.001);
+    } else {
+      q = Math.ceil(autoQtyForItem(it, days, state.booster) - 0.001);
+    }
+    out[it.id] = packR1(Math.max(0, q));
+  }
+  return out;
+}
+function packTweakActive() {
+  return !!(state.packTweak && state.packTweakKey === packBasisKey() && Object.keys(state.packTweak).length);
+}
+function packEffective() {
+  var auto = packAutoMap();
+  var tw = packTweakActive() ? state.packTweak : {};
+  var out = {};
+  for (var id in auto) out[id] = packR1(Math.max(0, auto[id] + Number(tw[id] || 0)));
+  return out;
+}
+function packSetTweak(id, shown) {
+  var key = packBasisKey();
+  if (!state.packTweak || state.packTweakKey !== key) { state.packTweak = {}; state.packTweakKey = key; }
+  var auto = packAutoMap()[id] || 0;
+  var dlt = packR1(Math.max(0, shown) - auto);
+  if (Math.abs(dlt) < 0.001) delete state.packTweak[id];
+  else state.packTweak[id] = dlt;
+}
+function packClearTweaks() { state.packTweak = {}; state.packTweakKey = null; }
+// Keep the legacy state.pack mirror in sync (saved state stays readable).
+function packSyncMirror() { state.pack = packEffective(); }
+function packAutoNote() {
+  var C = actCompute();
+  var stops = DATA.resupplyStops;
+  if (C) {
+    if (!C.next) return "My Pack: Northern Terminus reached.";
+    var F = C.food;
+    var eaten = Math.max(0, F.carry - F.left);
+    var t = "My Pack: " + actFmt(F.left) + "d food left" + (F.entered ? " (entered)" : " (" + actFmt(eaten) + "d eaten since " + F.prevName + ")")
+      + " \u2192 Need " + C.next.whole + "d to " + C.next.name;
+    if (F.left + 0.001 < C.next.whole) t += " \u2014 short " + actFmt(C.next.whole - F.left) + "d";
+    return t;
+  }
+  var idx = state.selectedStopIdx;
+  if (idx >= 0 && stops[idx]) {
+    var st = stops[idx];
+    return "My Pack auto: " + st.day + " " + actShortName(st.town) + " \u2192 " + (isDay1Stop(idx) ? "Start Kit" : state.targetDays + "d stretch");
+  }
+  return "My Pack auto: " + state.targetDays + "d stretch";
+}
+
 function computeStoreMetrics() {
+  var PE = packEffective();
   var days = Math.max(1, state.targetDays);
   var dailyTarget = state.booster ? 2750 : 2426;
   var totalTargetKcal = days * dailyTarget;
@@ -547,7 +640,7 @@ function computeStoreMetrics() {
 
   for (var i = 0; i < DATA.foodItems.length; i++) {
     var it = DATA.foodItems[i];
-    var p = Number(state.pack[it.id] || 0);
+    var p = Number(PE[it.id] || 0);
     var c = Number(state.cart[it.id] || 0);
     var tot = p + c;
     packKcal += p * it.kcal;
@@ -591,9 +684,17 @@ function packStepper(it, p, label) {
 }
 
 function renderStore() {
+  var PE = packEffective();
   var m = computeStoreMetrics();
   var selStop = state.selectedStopIdx >= 0 ? DATA.resupplyStops[state.selectedStopIdx] : null;
   var mode = state.storeMode === "shop" ? "shop" : "pack";
+  var tgtNote = "";
+  var CT = actCompute();
+  if (CT && CT.next) {
+    tgtNote = '<div class="tgt-note" id="target-days-note">' + (state.actualDaysManual && Number(state.targetDays) !== CT.next.whole
+      ? "Manual (auto from MM " + actFmt(CT.mm) + ": " + CT.next.whole + "d)"
+      : "Auto from MM " + actFmt(CT.mm)) + '</div>';
+  }
 
   var fishOver = m.fishCount > 3;
   var evooOver = m.evooPerDay > 2.001;
@@ -607,6 +708,7 @@ function renderStore() {
     + '<div style="text-align:center;"><div class="tl">Target Days</div><div class="step-val has-val" id="target-days-val">' + m.days + 'd</div></div>'
     + '<button class="step-btn" data-act="days-inc">+</button>'
     + '</div>'
+    + tgtNote
     + '<div class="row-2" style="margin-top:4px;">'
     + '<button class="' + (state.booster ? "btn-warn" : "btn-ghost") + '" style="font-size:9.5px;" data-act="toggle-booster">'
     + '20-Mi Booster<br>' + (state.booster ? "ON (2,750/d)" : "OFF (2,426/d)") + '</button>'
@@ -643,6 +745,12 @@ function renderStore() {
     + '<button class="' + (mode === "shop" ? "btn-acc" : "btn-ghost") + '" data-act="store-mode" data-val="shop">Shop<br><span style="font-size:8.5px;">(Still Needed &amp; Cart)</span></button>'
     + '</div>';
 
+  var tweaked = packTweakActive();
+  html += '<div class="card pack-auto card-accent" id="pack-auto-note"><div>' + esc(packAutoNote())
+    + (tweaked ? ' <span class="badge badge-warn">manual +/− tweaks</span>' : '') + '</div>'
+    + (tweaked ? '<button class="btn-ghost" data-act="pack-reset-auto">Reset to Auto</button>' : '<span></span>')
+    + '</div>';
+
   var shown;
   if (mode === "shop") {
     html += '<div class="row-2" style="margin-bottom:4px;">'
@@ -659,7 +767,7 @@ function renderStore() {
     }
     html += '</div>';
     shown = DATA.foodItems.filter(function(it) {
-      var p = Number(state.pack[it.id] || 0);
+      var p = Number(PE[it.id] || 0);
       var c = Number(state.cart[it.id] || 0);
       var need = Math.ceil(autoQtyForItem(it, m.days, state.booster));
       if (state.storeFilter === "pack") return p > 0;
@@ -683,10 +791,10 @@ function renderStore() {
       lastCat = it.cat;
       html += '<h3 class="store-cat">' + esc(lastCat) + '</h3>';
     }
-    var p = Number(state.pack[it.id] || 0);
+    var p = Number(PE[it.id] || 0);
     var c = Number(state.cart[it.id] || 0);
     var need = Math.ceil(autoQtyForItem(it, m.days, state.booster));
-    var rem = Math.max(0, need - (p + c));
+    var rem = packR1(Math.max(0, need - (p + c)));
     var cardCls = it.isBackup ? "card food-card card-warn" : ((p + c) >= need && need > 0 ? "card food-card card-accent" : "card food-card");
 
     html += '<div class="' + cardCls + '">'
@@ -1327,7 +1435,7 @@ function renderActualPanel(where) {
     var verdict = fd >= -0.001 ? (fd > 0.001 ? "+" + actFmt(fd) + "d cushion" : "enough (0d cushion)") : "Short " + actFmt(-fd) + "d \u2014 ration or bail/resupply";
     h += '<div class="act-line"><span class="meta-text">FOOD</span> Food left: <b>' + actFmt(F.left) + 'd</b>' + (F.entered ? "" : ' <span class="sub-text">(est.: ' + F.carry + 'd carry from ' + esc(F.prevName) + ' Day ' + F.prevDep + ')</span>')
       + ' vs Needed to ' + esc(N.name) + ': <b>' + N.whole + 'd</b> <span class="badge ' + cls + '">' + esc(verdict) + '</span></div>';
-    var synced = Number(state.targetDays) === N.whole && state.actualStoreSync === N.whole;
+    var synced = Number(state.targetDays) === N.whole;
     h += '<div class="act-btns">'
       + '<button class="btn-acc act-btn" data-act="actual-use-store">Use ' + N.whole + 'd in Store' + (synced ? ' \u2713' : '') + '</button>'
       + '<button class="btn-ghost act-btn" data-act="actual-reset">Reset to Plan</button>'
@@ -1361,6 +1469,7 @@ function actCommit(field, raw, where) {
     else { A.pace = v; A.paceManual = true; }
   }
   state.actualStoreSync = null;
+  state.actualDaysManual = false;
   return true;
 }
 
@@ -1379,7 +1488,17 @@ function actClosestRow(mm) {
   return best;
 }
 
+function syncActualTargetDays() {
+  var C = actCompute();
+  if (!C || !C.next) return;
+  if (state.actualDaysManual) return;
+  state.targetDays = Math.max(1, C.next.whole);
+  state.actualStoreSync = C.next.whole;
+}
+
 function render() {
+  syncActualTargetDays();
+  packSyncMirror();
   var app = document.getElementById("app");
   if (state.tab === "store") app.innerHTML = renderStore();
   else if (state.tab === "boxes") app.innerHTML = renderBoxes();
@@ -1454,6 +1573,8 @@ document.addEventListener("click", function(e) {
   if (act === "actual-reset") {
     state.actual = null;
     state.actualStoreSync = null;
+    state.actualDaysManual = false;
+    packClearTweaks();
     saveState();
     render();
     return;
@@ -1463,6 +1584,7 @@ document.addEventListener("click", function(e) {
     if (CU && CU.next) {
       state.targetDays = CU.next.whole;
       state.actualStoreSync = CU.next.whole;
+      state.actualDaysManual = false;
       state.tab = "store";
       saveState();
       render();
@@ -1493,8 +1615,8 @@ document.addEventListener("click", function(e) {
     return;
   }
 
-  if (act === "days-dec") state.targetDays = Math.max(1, state.targetDays - 1);
-  else if (act === "days-inc") state.targetDays = Math.min(10, state.targetDays + 1);
+  if (act === "days-dec") { state.targetDays = Math.max(1, state.targetDays - 1); if (actActive()) state.actualDaysManual = true; }
+  else if (act === "days-inc") { state.targetDays = Math.min(10, state.targetDays + 1); if (actActive()) state.actualDaysManual = true; }
   else if (act === "pdays-dec") state.plannerDays = Math.max(1, state.plannerDays - 1);
   else if (act === "pdays-inc") state.plannerDays = Math.min(10, state.plannerDays + 1);
   else if (act === "toggle-booster") state.booster = !state.booster;
@@ -1504,30 +1626,43 @@ document.addEventListener("click", function(e) {
     state.selectedStopIdx = idx;
     state.targetDays = DATA.resupplyStops[idx].estDays || 4;
     state.showStopPicker = false;
-    loadStartKitIfDay1(idx);
+    state.actual = null;
+    state.actualStoreSync = null;
+    state.actualDaysManual = false;
+    packClearTweaks();
   }
   else if (act === "shop-stop") {
     var idx2 = Number(btn.dataset.idx);
     state.selectedStopIdx = idx2;
     state.targetDays = DATA.resupplyStops[idx2].estDays || 4;
-    loadStartKitIfDay1(idx2);
+    state.actual = null;
+    state.actualStoreSync = null;
+    state.actualDaysManual = false;
+    packClearTweaks();
     state.showStopPicker = false;
     state.tab = "store";
     window.scrollTo({ top: 0, behavior: "instant" });
   }
+  else if (act === "pack-reset-auto") { packClearTweaks(); state.confirmReset = false; }
   else if (act === "store-mode") { state.storeMode = btn.dataset.val; window.scrollTo({ top: 0, behavior: "instant" }); }
   else if (act === "store-filter") state.storeFilter = btn.dataset.val;
   else if (act === "step") {
     var bag = btn.dataset.bag, id = btn.dataset.id, d = Number(btn.dataset.d);
+    if (bag === "pack") {
+      var curP = Number(packEffective()[id] || 0);
+      packSetTweak(id, packR1(Math.max(0, curP + d)));
+    } else {
     var cur = Number(state[bag][id] || 0);
     var nxt = Math.max(0, cur + d);
     if (nxt === 0) delete state[bag][id];
     else state[bag][id] = nxt;
+    }
     state.confirmReset = false;
   }
   else if (act === "move-cart") {
+    var PE0 = packEffective();
     Object.keys(state.cart).forEach(function(id) {
-      state.pack[id] = Number(state.pack[id] || 0) + Number(state.cart[id] || 0);
+      packSetTweak(id, packR1(Number(PE0[id] || 0) + Number(state.cart[id] || 0)));
     });
     state.cart = {};
     state.confirmReset = false;
@@ -1535,7 +1670,11 @@ document.addEventListener("click", function(e) {
   else if (act === "clear-cart") { state.cart = {}; state.confirmReset = false; }
   else if (act === "reset-store") {
     if (!state.confirmReset) state.confirmReset = true;
-    else { state.pack = {}; state.cart = {}; state.confirmReset = false; }
+    else {
+      var PE1 = packEffective();
+      DATA.foodItems.forEach(function(it) { packSetTweak(it.id, 0); });
+      state.cart = {}; state.confirmReset = false;
+    }
   }
   else if (act === "box-flag") {
     var bid = btn.dataset.id, flag = btn.dataset.flag;
