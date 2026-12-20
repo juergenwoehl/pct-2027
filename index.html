@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v19</title>
+<title>PCT 2027 — v20</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -416,7 +416,7 @@ table.mil tr.mil-hit td{outline:1px solid #f5c451;outline-offset:-1px;}
 .act-live{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;padding:3px 5px;margin-bottom:4px;font-size:9.5px;line-height:1.3;}
 .card.act-passed{opacity:0.5;}
 .card.act-next{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset;}
-/* v19: My Pack auto banner */
+/* v19/v20: My Pack auto banner */
 .pack-auto{padding:3px 5px;margin-bottom:4px;font-size:9.5px;line-height:1.3;display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;}
 .pack-auto .btn-ghost{font-size:8.5px;min-height:22px;padding:2px 5px;white-space:nowrap;}
 .tgt-note{font-size:8.5px;color:var(--mut);text-align:center;margin-top:1px;}
@@ -431,7 +431,7 @@ table.mil tr.mil-here td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v19</div>
+    <div class="app-ver">v20</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -541,7 +541,7 @@ function autoQtyForItem(item, days, booster) {
   return Math.round(q * 10) / 10;
 }
 
-// ======================= v19: My Pack auto-calculation =======================
+// ======================= v19/v20: My Pack auto-calculation =======================
 // My Pack is derived:  auto amount for the active basis  +  per-item manual +/- tweak.
 // Basis = selected Start stop + Target Days (plan), or Actual MM (food left in pack).
 function packR1(x) { return Math.round(x * 10) / 10; }
@@ -553,36 +553,60 @@ function packBasisKey() {
   }
   return ["P", state.selectedStopIdx, state.targetDays, state.booster ? 1 : 0].join("|");
 }
+// v20: Start Kit countdown.  daysEaten = day - 1 (days finished since Day 1).
+// Within the Start Kit window (any Start Kit item still left), My Pack = Start Kit - daysEaten * perDay.
+function packRate(it) { return it.isBackup ? 0 : it.baseRate + (state.booster ? it.boostAdd : 0); }
+function packKitQty(it) { var k = DATA.startKitPack || {}; return Number(k[it.id] || 0); }
+function packKitLeft(it, eaten) { return Math.max(0, packKitQty(it) - eaten * packRate(it)); }
+function packInKitWindow(eaten) {
+  for (var i = 0; i < DATA.foodItems.length; i++) {
+    var it = DATA.foodItems[i];
+    if (packKitQty(it) > 0 && packKitLeft(it, eaten) > 0.001) return true;
+  }
+  return false;
+}
+function packStopDay(idx) {
+  var st = DATA.resupplyStops[idx];
+  return st ? (actDayNum(st.day) || 1) : 1;
+}
+// Describes the active My Pack basis.
+function packBasis() {
+  var C = actCompute();
+  if (C) {
+    var dayEaten = Math.max(0, C.day - 1);
+    var eaten = dayEaten;
+    var F = C.food;
+    // Food Left typed in by hand: shift the days-eaten count by how far it differs from the auto estimate
+    if (F && F.entered) {
+      var est = Math.max(0, F.carry - Math.max(0, C.day - F.prevDep));
+      eaten = Math.max(0, dayEaten + (est - F.left));
+    }
+    if (packInKitWindow(dayEaten)) return { mode: "kit", eaten: eaten, day: C.day, C: C };
+    return { mode: "actual-stretch", C: C };
+  }
+  var idx = state.selectedStopIdx;
+  if (idx < 0) idx = 0;
+  var day = packStopDay(idx);
+  var eaten = Math.max(0, day - 1);
+  if (packInKitWindow(eaten)) return { mode: "kit", eaten: eaten, day: day, idx: idx };
+  return { mode: "empty", day: day, idx: idx };
+}
 function packAutoMap() {
   var out = {};
-  var C = actCompute();
-  var kit = null, left = null;
-  if (C) {
-    left = C.food ? Math.max(0, C.food.left) : 0;
-  } else if (isDay1Stop(state.selectedStopIdx)) {
-    kit = DATA.startKitPack || {};
-    // Target Days changed away from the planned Day 1 stretch -> use per-day amounts instead
-    if (Number(state.targetDays) !== Number(DATA.resupplyStops[state.selectedStopIdx].estDays || 2)) kit = null;
-  }
-  var days = Math.max(0, Number(state.targetDays) || 0);
+  var B = packBasis();
+  var left = 0;
+  if (B.mode === "actual-stretch") left = B.C.food ? Math.max(0, B.C.food.left) : 0;
   for (var i = 0; i < DATA.foodItems.length; i++) {
     var it = DATA.foodItems[i];
     var q;
-    if (kit) {
-      // Start Kit is a ~4-day carry; scale it down by the share of food already eaten.
-      var k = Number(kit[it.id] || 0);
-      if (C) {
-        // Actual MM inside the Day 1 stretch: Start Kit scaled by the share of its carry still left
-        var carry = (C.food && C.food.carry) || 2;
-        q = k * Math.min(1, left / carry);
-        if (Math.abs(left - Math.round(left)) < 0.001) q = Math.round(q * 2) / 2;
-      } else q = k;
-    } else if (C) {
-      q = autoQtyForItem(it, left, state.booster);
-      // whole days left -> whole units, matching the "Need" badges (which round up)
-      if (Math.abs(left - Math.round(left)) < 0.001) q = Math.ceil(q - 0.001);
+    if (B.mode === "kit") {
+      q = packR1(packKitLeft(it, B.eaten));
+    } else if (B.mode === "empty") {
+      q = 0;
     } else {
-      q = Math.ceil(autoQtyForItem(it, days, state.booster) - 0.001);
+      // past the Start Kit: previous stop's planned carry minus days eaten since leaving it
+      q = autoQtyForItem(it, left, state.booster);
+      if (Math.abs(left - Math.round(left)) < 0.001) q = Math.ceil(q - 0.001);
     }
     out[it.id] = packR1(Math.max(0, q));
   }
@@ -609,24 +633,46 @@ function packSetTweak(id, shown) {
 function packClearTweaks() { state.packTweak = {}; state.packTweakKey = null; }
 // Keep the legacy state.pack mirror in sync (saved state stays readable).
 function packSyncMirror() { state.pack = packEffective(); }
+function packEatenTxt(e) { return packR1(e) + "d"; }
+function packEatenRange(e) {
+  if (Math.abs(e - 1) < 0.001) return " (Day 1)";
+  if (e > 1 && Math.abs(e - Math.round(e)) < 0.001) return " (Days 1\u2013" + Math.round(e) + ")";
+  return "";
+}
 function packAutoNote() {
-  var C = actCompute();
+  var B = packBasis();
   var stops = DATA.resupplyStops;
-  if (C) {
-    if (!C.next) return "My Pack: Northern Terminus reached.";
-    var F = C.food;
-    var eaten = Math.max(0, F.carry - F.left);
-    var t = "My Pack: " + actFmt(F.left) + "d food left" + (F.entered ? " (entered)" : " (" + actFmt(eaten) + "d eaten since " + F.prevName + ")")
-      + " \u2192 Need " + C.next.whole + "d to " + C.next.name;
-    if (F.left + 0.001 < C.next.whole) t += " \u2014 short " + actFmt(C.next.whole - F.left) + "d";
-    return t;
+  if (B.mode === "kit") {
+    var C = B.C;
+    if (C) {
+      if (!C.next) return "My Pack: Northern Terminus reached.";
+      var t = B.eaten <= 0.001
+        ? "My Pack: Day " + C.day + " \u2014 Start Kit (0d eaten)"
+        : "My Pack: Start Kit minus " + packEatenTxt(B.eaten) + " eaten" + packEatenRange(B.eaten);
+      if (C.food && C.food.entered) t += " (Food Left " + actFmt(C.food.left) + "d entered)";
+      t += " \u2192 Need " + C.next.whole + "d to " + C.next.name;
+      var fl = C.food ? C.food.left : 0;
+      if (fl + 0.001 < C.next.whole) t += " \u2014 short " + actFmt(C.next.whole - fl) + "d";
+      return t;
+    }
+    var st = stops[B.idx];
+    if (B.eaten <= 0.001) return "My Pack: " + st.day + " " + actShortName(st.town) + " \u2014 Start Kit (0d eaten)";
+    var nx = stops[B.idx + 1];
+    return "My Pack: Start Kit minus " + packEatenTxt(B.eaten) + " eaten" + packEatenRange(B.eaten)
+      + (nx ? " \u2192 Need " + state.targetDays + "d to " + actShortName(nx.town) : "");
   }
-  var idx = state.selectedStopIdx;
-  if (idx >= 0 && stops[idx]) {
-    var st = stops[idx];
-    return "My Pack auto: " + st.day + " " + actShortName(st.town) + " \u2192 " + (isDay1Stop(idx) ? "Start Kit" : state.targetDays + "d stretch");
+  if (B.mode === "empty") {
+    var s2 = stops[B.idx];
+    return "My Pack: " + s2.day + " " + actShortName(s2.town) + " \u2014 empty pack ready to resupply (tap + for leftovers)";
   }
-  return "My Pack auto: " + state.targetDays + "d stretch";
+  var C2 = B.C;
+  if (!C2.next) return "My Pack: Northern Terminus reached.";
+  var F = C2.food;
+  var eaten2 = Math.max(0, F.carry - F.left);
+  var t2 = "My Pack: " + actFmt(F.left) + "d food left" + (F.entered ? " (entered)" : " (" + actFmt(eaten2) + "d eaten since " + F.prevName + ")")
+    + " \u2192 Need " + C2.next.whole + "d to " + C2.next.name;
+  if (F.left + 0.001 < C2.next.whole) t2 += " \u2014 short " + actFmt(C2.next.whole - F.left) + "d";
+  return t2;
 }
 
 function computeStoreMetrics() {
