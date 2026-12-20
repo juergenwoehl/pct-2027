@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v17</title>
+<title>PCT 2027 — v18</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -397,13 +397,37 @@ table.mil tr.k-gear_note td{background:#3a2a08;}
 table.mil tr.k-gear_note td{background:#1a1608;}
 table.mil td.b{font-weight:700;}
 table.mil tr.mil-hit td{outline:1px solid #f5c451;outline-offset:-1px;}
+
+/* v18: Actual Trail Position panel (compact, matches 11px / 9.5px / 8.5px scale) */
+.act-bar{display:grid;grid-template-columns:auto 1fr auto;gap:4px;align-items:center;padding:3px 5px;margin-bottom:5px;}
+.act-lbl{font-size:9.5px;font-weight:700;white-space:nowrap;}
+.act-in{width:100%;min-width:0;font-size:9.5px;min-height:24px;padding:2px 4px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--tx);}
+.act-in:focus{outline:none;border-color:var(--acc);}
+.act-btn{font-size:9.5px;min-height:24px;padding:3px 6px;white-space:nowrap;}
+.act-panel{padding:4px 5px;margin-bottom:5px;}
+.act-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:10px;margin-bottom:3px;}
+.act-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;}
+.act-grid label{font-size:8.5px;font-weight:700;color:var(--mut);min-width:0;display:block;}
+.act-grid .act-in{margin-top:1px;}
+.act-sum{margin-top:3px;font-size:9.5px;line-height:1.3;}
+.act-line{margin:1px 0;}
+.act-plan{color:var(--mut);font-style:italic;}
+.act-btns{display:grid;grid-template-columns:1fr auto;gap:4px;margin-top:3px;}
+.act-live{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;padding:3px 5px;margin-bottom:4px;font-size:9.5px;line-height:1.3;}
+.card.act-passed{opacity:0.5;}
+.card.act-next{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset;}
+.act-recalc{font-size:10px;font-weight:700;color:var(--acc);margin:1px 0;}
+.badge-passed{opacity:0.9;}
+table.mil tr.mil-here td{background:#10283a;}
+table.mil tr.mil-here td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
+.mil-here-tag{display:block;font-size:7.5px;font-weight:700;color:#a8d4ff;line-height:1.05;white-space:normal;text-align:center;}
 </style>
 </head>
 <body>
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v17</div>
+    <div class="app-ver">v18</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -574,7 +598,7 @@ function renderStore() {
   var fishOver = m.fishCount > 3;
   var evooOver = m.evooPerDay > 2.001;
 
-  var html = '';
+  var html = renderActualPanel("store");
 
   // 1. Compact top controls: Target Days + Booster + Stop picker
   html += '<div class="card compact-card">'
@@ -715,8 +739,17 @@ function renderBoxes() {
 }
 
 function renderDates() {
+  var AC = actCompute();
   var html = '<h2>2027 Resupply &amp; Dates</h2>'
     + '<div class="sub-text" style="margin-bottom:4px;">2027 Resupply &amp; Dates (v20)</div>'
+    + renderActualPanel("dates");
+  if (AC) {
+    var P0 = actPlan();
+    html += '<div class="card act-live"><div><span class="meta-text">PROJECTED FINISH</span> <b>Day ' + AC.finishRecalc + ' \u00b7 ' + esc(actDateLong(AC.finishRecalc)) + '</b>'
+      + ' <span class="act-plan">(Plan: Day ' + P0.finishDay + ' \u00b7 ' + esc(actDateLong(P0.finishDay)) + ')</span>'
+      + (AC.delta ? ' <span class="badge ' + (AC.delta > 0 ? 'badge-warn' : 'badge-ok') + '">' + (AC.delta > 0 ? '+' : '\u2212') + Math.abs(AC.delta) + 'd vs plan</span>' : ' <span class="badge badge-ok">on plan</span>')
+      + '</div></div>';
+  }
     + '<input class="search-input" type="search" id="resupply-search" placeholder="Search town, date, box..." value="' + esc(state.resupplyQuery) + '">';
   var q = state.resupplyQuery.trim().toLowerCase();
   var lastSec = "";
@@ -728,10 +761,26 @@ function renderDates() {
       html += '<h3>' + esc(lastSec) + '</h3>';
     }
     var isBox = st.action.toUpperCase().indexOf("BOX") !== -1;
-    html += '<div class="card ' + (isBox ? 'card-accent' : '') + '">'
+    var aCls = "", aTop = "", aBadge = "";
+    if (AC) {
+      if (actStopMM(i) <= AC.mm + 0.001) {
+        aCls = " act-passed";
+        aBadge = '<span class="badge badge-passed">\u2713 Passed</span>';
+      } else if (i === AC.nextIdx && AC.next) {
+        aCls = " act-next";
+        aBadge = '<span class="badge badge-blue">NEXT STOP \u00b7 ' + actFmt(AC.next.miles) + ' mi</span>';
+      }
+      if (AC.recalc[i] !== undefined) {
+        var rd = AC.recalc[i];
+        aTop = '<div class="act-recalc">Recalc: Day ' + rd + ' \u00b7 ' + esc(actDateLong(rd)) + '</div>';
+      }
+    }
+    html += '<div class="card ' + (isBox ? 'card-accent' : '') + aCls + '">'
       + '<div class="med-text" style="font-weight:700;">' + esc(st.town) + '</div>'
+      + aTop
       + '<div style="margin:2px 0;">'
-      + '<span class="badge badge-ok">' + esc(st.day) + ' • ' + esc(st.date) + '</span>'
+      + aBadge
+      + '<span class="badge ' + (AC && AC.recalc[i] !== undefined ? '' : 'badge-ok') + '">' + (AC && AC.recalc[i] !== undefined ? 'Plan: ' : '') + esc(st.day) + ' • ' + esc(st.date) + '</span>' 
       + '<span class="badge">Mi ' + esc(st.mile) + '</span>'
       + '<span class="badge ' + (isBox ? 'badge-warn' : 'badge-blue') + '">' + esc(st.action) + '</span>'
       + '</div>'
@@ -1008,7 +1057,15 @@ function renderMileage() {
   var daysOnly = !!state.mileageDaysOnly;
   var html = '<h2>Daily Mileage</h2>'
     + '<div class="sub-text" style="margin-bottom:3px;">' + esc(String(M.sheet || "Daily mileage new").trim()) + ' • swipe sideways for all columns</div>'
-    + '<div class="mil-bar">'
+    + renderActualPanel("mileage");
+  var AC = actCompute();
+  var hereRow = AC ? actClosestRow(AC.mm) : null;
+  if (AC) {
+    html += '<div class="card act-live card-accent"><div><b>Actual: MM ' + actFmt(AC.mm) + '</b> (Day ' + AC.day + ', ' + esc(actPosText(AC)) + ')'
+      + (AC.next ? ' \u2192 Next: ' + esc(AC.next.name) + ' (' + actFmt(AC.next.miles) + ' mi / ' + AC.next.whole + 'd)' : ' \u2192 Finish reached')
+      + '</div><button class="btn-acc act-btn" data-act="actual-jump">Jump to MM</button></div>';
+  }
+  html += '<div class="mil-bar">'
     + '<select id="mileage-jump" aria-label="Jump to section"><option value="">Jump to section…</option>';
   html += '<option value="1">Start (Campo)</option>';
   for (var s = 0; s < M.sections.length; s++) {
@@ -1046,7 +1103,8 @@ function renderMileage() {
   for (var v2 = 0; v2 < vis.length; v2++) {
     var r2 = vis[v2].r;
     var idAttr = ' id="mr-' + r2.r + (r2.k === "gear_note" ? "-gear" : "") + '"';
-    html += '<tr class="k-' + esc(r2.k) + (r2.e ? " mil-day-end" : "") + (vis[v2].hit ? " mil-hit" : "") + '" data-row="' + r2.r + '"' + idAttr + '>';
+    var isHere = hereRow !== null && r2.r === hereRow && r2.k !== "gear_note";
+    html += '<tr class="k-' + esc(r2.k) + (r2.e ? " mil-day-end" : "") + (vis[v2].hit ? " mil-hit" : "") + (isHere ? " mil-here" : "") + '" data-row="' + r2.r + '"' + idAttr + '>';
     if (r2.k === "gear_note") {
       // gear note spans the whole row so it stays readable with the narrow Date column
       html += '<td class="mc-A mil-gear" colspan="8"><span class="mil-gear-txt">⚙ ' + esc(r2.c[0]) + '</span></td>';
@@ -1066,13 +1124,259 @@ function renderMileage() {
       if (c === 3 && txt.trim() && !milIsNum(txt)) cls += ' mil-left';
       var cs = (c === 4 && eSpan === 5) ? ' colspan="5"' : '';
       if (c === 4 && eSpan === 5) cls += ' mil-secdesc';
-      html += '<td class="' + cls + '"' + cs + '>' + (cellHtml !== null ? cellHtml : esc(txt)) + '</td>';
+      html += '<td class="' + cls + '"' + cs + '>' + (cellHtml !== null ? cellHtml : esc(txt)) + (isHere && c === 0 ? '<span class="mil-here-tag">YOU ARE HERE</span>' : '') + '</td>';
     }
     html += '</tr>';
   }
   html += '</tbody></table></div>';
   if (!shown) html += '<div class="sub-text" style="margin-top:4px;">No rows match.</div>';
   return html;
+}
+
+
+// ======================= v18: Actual Trail Position =======================
+var ACT_START = Date.UTC(2027, 3, 16);
+var ACT_WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+var ACT_MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function actNum(v) { if (v === null || v === undefined || v === "") return null; var n = Number(v); return isFinite(n) ? n : null; }
+function actR1(x) { return Math.round(x * 10) / 10; }
+function actFmt(x) { var r = actR1(x); return (Math.abs(r - Math.round(r)) < 0.05) ? String(Math.round(r)) : r.toFixed(1); }
+function actDayNum(s) { var m = /Day\s+(\d+)/.exec(String(s || "")); return m ? Number(m[1]) : null; }
+function actDateObj(day) { return new Date(ACT_START + (day - 1) * 86400000); }
+function actDateShort(day) { var d = actDateObj(day); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate(); }
+function actDateLong(day) { var d = actDateObj(day); return ACT_WD[d.getUTCDay()] + ", " + ACT_MO[d.getUTCMonth()] + " " + d.getUTCDate(); }
+
+var ACT_PLAN = null;
+function actPlan() {
+  if (ACT_PLAN) return ACT_PLAN;
+  var rows = (DATA.mileage && DATA.mileage.rows) || [];
+  var days = {};
+  var cur = null, lastEnd = 0, maxDay = 0;
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (r.k === "summary") break;
+    if (r.r < 6) continue;
+    var c = r.c || [];
+    var dn = /^\s*(\d+)\s*$/.exec(String(c[2] || ""));
+    if (dn) {
+      var n = Number(dn[1]);
+      if (n !== cur) {
+        cur = n;
+        if (!days[n]) days[n] = { day: n, startMM: lastEnd, endMM: null, rest: false, row: r.r };
+      }
+    }
+    var mm = /^\s*(\d+(\.\d+)?)\s*$/.exec(String(c[3] || ""));
+    if (r.k === "day" && dn && mm) {
+      days[Number(dn[1])].endMM = Number(mm[1]);
+      lastEnd = Number(mm[1]);
+      maxDay = Math.max(maxDay, Number(dn[1]));
+    } else if (r.k === "rest_day" && dn) {
+      var d0 = days[Number(dn[1])];
+      if (d0) { d0.rest = true; d0.endMM = lastEnd; }
+      maxDay = Math.max(maxDay, Number(dn[1]));
+    }
+  }
+  var list = [];
+  var prevEnd = 0;
+  for (var d = 1; d <= maxDay; d++) {
+    var e = days[d] || { day: d, startMM: prevEnd, endMM: null, rest: false, row: 6 };
+    e.startMM = prevEnd;
+    if (e.endMM === null || e.endMM === undefined) e.endMM = prevEnd;
+    prevEnd = e.endMM;
+    list.push(e);
+  }
+  // finish is Day 161 (Day 162 is the exit day after the border)
+  var finishDay = 161;
+  for (var f = 0; f < list.length; f++) if (Math.abs(list[f].endMM - 2655.8) < 0.05 && !list[f].rest) { finishDay = list[f].day; break; }
+  ACT_PLAN = { days: list, finishDay: finishDay, maxDay: maxDay };
+  return ACT_PLAN;
+}
+function actPlanDay(n) {
+  var P = actPlan();
+  if (n < 1) n = 1;
+  if (n > P.days.length) return { day: n, startMM: P.days[P.days.length - 1].endMM, endMM: P.days[P.days.length - 1].endMM, rest: false, row: 700 };
+  return P.days[n - 1];
+}
+function actNearestDay(mm) {
+  var P = actPlan();
+  for (var i = 0; i < P.days.length; i++) {
+    var e = P.days[i];
+    if (e.rest) continue;
+    if (mm >= e.startMM - 0.001 && mm < e.endMM - 0.001) return e.day;
+  }
+  return P.finishDay;
+}
+function actPaceForMM(mm) {
+  var rows = (DATA.mileage && DATA.mileage.rows) || [];
+  var row = null, best = Infinity;
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (r.k === "summary") break;
+    if (r.r < 6) continue;
+    var m = /^\s*(\d+(\.\d+)?)\s*$/.exec(String((r.c || [])[3] || ""));
+    if (!m) continue;
+    var diff = Math.abs(Number(m[1]) - mm);
+    if (diff < best) { best = diff; row = r.r; }
+  }
+  if (row === null) return 10;
+  var b = milPaceBand({ r: row, k: "day" });
+  return { 1: 10, 2: 12, 3: 14, 4: 16, 5: 18 }[b] || 18;
+}
+// Trail mile of each stop: the listed PCT mile, except where the plan's mileage sheet shows the trail
+// junction differs (Mt. Laguna: leave the PCT at MM 43.0 on Day 4).
+function actStopMM(i) {
+  var st = DATA.resupplyStops[i];
+  if (/Mt\.\s*Laguna/i.test(st.town)) return 43.0;
+  var m = /(\d+(\.\d+)?)/.exec(String(st.mile || ""));
+  return m ? Number(m[1]) : 0;
+}
+function actShortName(town) {
+  return String(town || "").split(/\s+[\(\u2014(]/)[0].replace(/\s*\(.*$/, "").trim();
+}
+function actActive() { return !!(state.actual && actNum(state.actual.mm) !== null); }
+
+function actCompute() {
+  if (!actActive()) return null;
+  var A = state.actual;
+  var mm = Math.max(0, actNum(A.mm));
+  var P = actPlan();
+  var day = actNum(A.day); if (day === null || day < 1) day = actNearestDay(mm);
+  day = Math.round(day);
+  var pace = actNum(A.pace); if (pace === null || pace <= 0) pace = actPaceForMM(mm);
+  var stops = DATA.resupplyStops;
+  var nextIdx = -1, prevIdx = 0;
+  for (var i = 0; i < stops.length; i++) {
+    var sm = actStopMM(i);
+    if (sm > mm + 0.001) { if (nextIdx === -1) nextIdx = i; }
+    else prevIdx = i;
+  }
+  var pd = actPlanDay(day);
+  // position vs plan: compare with the planned stretch for that day (start-of-day .. end-of-day MM)
+  var diff = 0, where = "on plan";
+  if (mm > pd.endMM + 0.001) { diff = mm - pd.endMM; where = "ahead"; }
+  else if (mm < pd.startMM - 0.001) { diff = mm - pd.startMM; where = "behind"; }
+  var out = {
+    mm: mm, day: day, pace: pace, planDay: pd, diff: diff, where: where,
+    daysVs: diff / pace, nextIdx: nextIdx, prevIdx: prevIdx,
+    recalc: {}, delta: 0, finishDay: P.finishDay
+  };
+  if (nextIdx >= 0) {
+    var nMM = actStopMM(nextIdx);
+    var miles = Math.max(0, nMM - mm);
+    var exact = miles / pace;
+    var whole = Math.max(miles > 0.001 ? 1 : 0, Math.ceil(exact - 0.001));
+    var nPlanDay = actDayNum(stops[nextIdx].day) || 1;
+    var nRecalc = day + whole;
+    out.next = { idx: nextIdx, mm: nMM, name: actShortName(stops[nextIdx].town), miles: miles, exact: exact, whole: whole,
+      planDay: nPlanDay, planDays: actNum(stops[nextIdx].estDays), recalcDay: nRecalc };
+    out.delta = nRecalc - nPlanDay;
+    for (var j = nextIdx; j < stops.length; j++) {
+      var pj = actDayNum(stops[j].day) || 1;
+      out.recalc[j] = nRecalc + (pj - nPlanDay);
+    }
+    out.finishRecalc = P.finishDay + out.delta;
+    // food
+    var prev = stops[prevIdx];
+    var prevDep = actDayNum(prev.day) || 1;
+    var carry = actNum(prev.estDays) || 0;
+    var entered = actNum(A.food);
+    var est = Math.max(0, carry - Math.max(0, day - prevDep));
+    out.food = { entered: entered !== null, left: entered !== null ? entered : est, carry: carry, prevName: actShortName(prev.town), prevDep: prevDep };
+    out.food.diff = out.food.left - whole;
+  } else {
+    out.finishRecalc = P.finishDay;
+  }
+  return out;
+}
+
+function actPosText(C) {
+  if (C.where === "on plan") return "on plan for Day " + C.day + " (MM " + actFmt(C.planDay.startMM) + "\u2013" + actFmt(C.planDay.endMM) + ")";
+  var ahead = C.diff > 0;
+  return (ahead ? "+" : "\u2212") + actFmt(Math.abs(C.diff)) + " mi " + (ahead ? "ahead of" : "behind") + " plan"
+    + " (" + (ahead ? "+" : "\u2212") + actFmt(Math.abs(C.daysVs)) + "d vs plan)";
+}
+
+function renderActualPanel(where) {
+  var A = state.actual || {};
+  if (!actActive()) {
+    return '<div class="card act-bar" id="act-panel-' + where + '">'
+      + '<label class="act-lbl" for="act-mm-' + where + '">Actual MM</label>'
+      + '<input class="act-in" type="number" inputmode="decimal" min="0" max="2660" step="0.1" id="act-mm-' + where + '" data-actf="mm" placeholder="e.g. 15.5">'
+      + '<button class="btn-acc act-btn" data-act="actual-update" data-where="' + where + '">Update</button>'
+      + '</div>';
+  }
+  var C = actCompute();
+  var h = '<div class="card act-panel card-accent" id="act-panel-' + where + '">';
+  h += '<div class="act-head"><b>Actual Trail Position</b><span class="meta-text">MM ' + actFmt(C.mm) + ' \u2022 Day ' + C.day + ' \u2022 ' + esc(actDateLong(C.day)) + '</span></div>';
+  h += '<div class="act-grid">'
+    + '<label>Actual MM<input class="act-in" type="number" inputmode="decimal" min="0" max="2660" step="0.1" data-actf="mm" value="' + actFmt(C.mm) + '"></label>'
+    + '<label>On Day #<input class="act-in" type="number" inputmode="numeric" min="1" max="200" step="1" data-actf="day" value="' + C.day + '"></label>'
+    + '<label>Food Left (d)<input class="act-in" type="number" inputmode="decimal" min="0" max="30" step="0.5" data-actf="food" placeholder="auto" value="' + (actNum(A.food) !== null ? actFmt(actNum(A.food)) : "") + '"></label>'
+    + '<label>Pace (mi/d)<input class="act-in" type="number" inputmode="decimal" min="1" max="40" step="0.5" data-actf="pace" value="' + actFmt(C.pace) + '"></label>'
+    + '</div>';
+  h += '<div class="act-sum">';
+  h += '<div class="act-line"><span class="meta-text">VS PLAN</span> <span class="badge ' + (C.where === "ahead" ? "badge-ok" : (C.where === "behind" ? "badge-warn" : "badge-blue")) + '">' + esc(actPosText(C)) + '</span></div>';
+  if (C.next) {
+    var N = C.next;
+    h += '<div class="act-line"><span class="meta-text">NEXT STOP</span> <b>' + esc(N.name) + '</b> (MM ' + actFmt(N.mm) + ') \u2022 ' + actFmt(N.miles) + ' mi \u2022 <b>' + N.whole + 'd</b> <span class="sub-text">(' + actFmt(N.exact) + 'd at ' + actFmt(C.pace) + ' mi/d'
+      + (N.planDays !== null ? '; plan stretch ' + N.planDays + 'd' : '') + ')</span></div>';
+    h += '<div class="act-line sub-text">Reach ~Day ' + (C.day + N.whole - 1) + ' \u2022 leave Day ' + N.recalcDay + ' ' + esc(actDateLong(N.recalcDay)) + ' <span class="act-plan">(Plan: Day ' + N.planDay + ' \u00b7 ' + esc(actDateLong(N.planDay)) + ')</span></div>';
+    var F = C.food;
+    var fd = F.diff;
+    var cls = fd >= -0.001 ? "badge-ok" : (fd > -1.001 ? "badge-warn" : "badge-danger");
+    var verdict = fd >= -0.001 ? (fd > 0.001 ? "+" + actFmt(fd) + "d cushion" : "enough (0d cushion)") : "Short " + actFmt(-fd) + "d \u2014 ration or bail/resupply";
+    h += '<div class="act-line"><span class="meta-text">FOOD</span> Food left: <b>' + actFmt(F.left) + 'd</b>' + (F.entered ? "" : ' <span class="sub-text">(est.: ' + F.carry + 'd carry from ' + esc(F.prevName) + ' Day ' + F.prevDep + ')</span>')
+      + ' vs Needed to ' + esc(N.name) + ': <b>' + N.whole + 'd</b> <span class="badge ' + cls + '">' + esc(verdict) + '</span></div>';
+    var synced = Number(state.targetDays) === N.whole && state.actualStoreSync === N.whole;
+    h += '<div class="act-btns">'
+      + '<button class="btn-acc act-btn" data-act="actual-use-store">Use ' + N.whole + 'd in Store' + (synced ? ' \u2713' : '') + '</button>'
+      + '<button class="btn-ghost act-btn" data-act="actual-reset">Reset to Plan</button>'
+      + '</div>';
+  } else {
+    h += '<div class="act-line"><b>Northern Terminus reached \u2014 all stops passed.</b></div>';
+    h += '<div class="act-btns"><button class="btn-ghost act-btn" data-act="actual-reset">Reset to Plan</button></div>';
+  }
+  h += '</div></div>';
+  return h;
+}
+
+function actCommit(field, raw, where) {
+  var v = actNum(String(raw).replace(",", "."));
+  if (!state.actual) state.actual = { mm: null, day: null, food: null, pace: null };
+  var A = state.actual;
+  if (field === "mm") {
+    if (v === null) { if (!actActive()) return false; return false; }
+    v = Math.max(0, Math.min(2660, v));
+    var wasSet = actActive();
+    A.mm = actR1(v);
+    if (!wasSet || actNum(A.day) === null) A.day = actNearestDay(A.mm);
+    if (!A.paceManual || actNum(A.pace) === null) A.pace = actPaceForMM(A.mm);
+  } else if (field === "day") {
+    if (v === null) return false;
+    A.day = Math.max(1, Math.min(200, Math.round(v)));
+  } else if (field === "food") {
+    A.food = v === null ? null : Math.max(0, v);
+  } else if (field === "pace") {
+    if (v === null || v <= 0) { A.paceManual = false; A.pace = actActive() ? actPaceForMM(Number(A.mm)) : null; }
+    else { A.pace = v; A.paceManual = true; }
+  }
+  state.actualStoreSync = null;
+  return true;
+}
+
+function actClosestRow(mm) {
+  var rows = (DATA.mileage && DATA.mileage.rows) || [];
+  var best = null, bd = Infinity;
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (r.k === "summary") break;
+    if (r.r < 6) continue;
+    var m = /^\s*(\d+(\.\d+)?)\s*$/.exec(String((r.c || [])[3] || ""));
+    if (!m) continue;
+    var d = Math.abs(Number(m[1]) - mm);
+    if (d < bd - 1e-9) { bd = d; best = r.r; }
+  }
+  return best;
 }
 
 function render() {
@@ -1141,6 +1445,47 @@ document.addEventListener("click", function(e) {
   if (!btn) return;
   var act = btn.dataset.act;
 
+  if (act === "actual-update") {
+    var w = btn.dataset.where || "store";
+    var inp = document.getElementById("act-mm-" + w);
+    if (inp && actCommit("mm", inp.value, w)) { saveState(); render(); }
+    return;
+  }
+  if (act === "actual-reset") {
+    state.actual = null;
+    state.actualStoreSync = null;
+    saveState();
+    render();
+    return;
+  }
+  if (act === "actual-use-store") {
+    var CU = actCompute();
+    if (CU && CU.next) {
+      state.targetDays = CU.next.whole;
+      state.actualStoreSync = CU.next.whole;
+      state.tab = "store";
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    return;
+  }
+  if (act === "actual-jump") {
+    var CJ = actCompute();
+    if (!CJ) return;
+    var rr = actClosestRow(CJ.mm);
+    state.mileageQuery = "";
+    if (rr !== null && !document.getElementById("mr-" + rr)) state.mileageDaysOnly = false;
+    saveState();
+    render();
+    var rowEl = rr !== null ? document.getElementById("mr-" + rr) : null;
+    if (rowEl) {
+      var tp = rowEl.getBoundingClientRect().top + window.scrollY - Math.round(window.innerHeight / 3);
+      window.scrollTo({ top: Math.max(0, tp), behavior: "instant" });
+    }
+    return;
+  }
+
   if (act === "mileage-days") {
     state.mileageDaysOnly = !state.mileageDaysOnly;
     saveState();
@@ -1206,6 +1551,17 @@ document.addEventListener("click", function(e) {
 
   saveState();
   render();
+});
+
+document.addEventListener("change", function(e) {
+  var el = e.target;
+  if (!el || !el.dataset || !el.dataset.actf) return;
+  var where = (el.closest("[id^='act-panel-']") || {id: ""}).id.replace("act-panel-", "");
+  if (actCommit(el.dataset.actf, el.value, where)) { saveState(); render(); }
+  else render();
+});
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Enter" && e.target && e.target.dataset && e.target.dataset.actf) { e.target.blur(); }
 });
 
 render();
