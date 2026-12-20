@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v14</title>
+<title>PCT 2027 — v15</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -362,18 +362,23 @@ h3.store-cat{margin:2px 0 3px;font-size:10px;}
 .mil-toggle{font-size:9.5px;min-height:24px;padding:2px 6px;white-space:nowrap;}
 .mil-toggle.on{background:var(--acc);color:var(--ink);border-color:var(--acc);}
 .mil-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:5px;max-width:100%;}
-table.mil{border-collapse:separate;border-spacing:0;font-size:9.5px;line-height:1.2;color:#eef2f7;}
+table.mil{border-collapse:separate;border-spacing:0;font-size:9.5px;line-height:1.2;color:#eef2f7;table-layout:fixed;width:640px;}
 table.mil th,table.mil td{border-right:1px solid #2a3446;border-bottom:1px solid #2a3446;padding:2px 3px;vertical-align:top;text-align:left;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;}
 table.mil thead th{position:sticky;top:0;background:#1d2533;color:#9fe8c8;font-size:8.5px;font-weight:700;z-index:2;}
-table.mil td.mc-A{min-width:84px;max-width:104px;position:sticky;left:0;background:#0f141d;z-index:1;font-weight:600;}
+table.mil col.mc-A{width:50px;} table.mil col.mc-B{width:30px;} table.mil col.mc-C{width:28px;} table.mil col.mc-D{width:40px;} table.mil col.mc-E{width:36px;} table.mil col.mc-F{width:226px;} table.mil col.mc-G{width:84px;} table.mil col.mc-H{width:54px;} table.mil col.mc-I{width:92px;}
+table.mil td.mc-A{position:sticky;left:0;background:#0f141d;z-index:1;font-weight:600;white-space:nowrap;padding-left:2px;padding-right:2px;}
+table.mil td.mil-txt{white-space:normal;overflow-wrap:break-word;word-break:normal;font-size:8.5px;}
+table.mil td.mil-left{text-align:left;}
+table.mil td.mil-secdesc{text-align:left;white-space:normal;}
+table.mil td.mil-pace{padding:1px;text-align:center;vertical-align:middle;}
+table.mil td.mil-pace-on{background:#172033;border-left:1px solid #3a4a66;border-right:1px solid #3a4a66;}
+table.mil td.mil-pace span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);font-size:8.5px;font-weight:700;color:#cfe0f5;letter-spacing:.2px;white-space:nowrap;}
+table.mil td.mil-gear{position:static;white-space:normal;background:#3a2a08;color:#ffd87a;border:1px solid #f5c451;font-weight:700;padding:3px 5px;}
+table.mil td.mil-gear span.mil-gear-txt{position:sticky;left:5px;display:inline-block;max-width:calc(100vw - 24px);white-space:normal;}
 table.mil th.mc-A{position:sticky;left:0;z-index:3;}
-table.mil td.mc-B{min-width:34px;max-width:44px;font-size:8.5px;color:#c5ced8;}
-table.mil td.mc-C{min-width:44px;max-width:76px;}
-table.mil td.mc-D,table.mil td.mc-E{min-width:36px;text-align:right;white-space:nowrap;}
-table.mil td.mc-F{min-width:230px;max-width:300px;}
-table.mil td.mc-G{min-width:80px;max-width:120px;}
-table.mil td.mc-H{min-width:52px;max-width:80px;}
-table.mil td.mc-I{min-width:90px;max-width:140px;}
+table.mil td.mc-B{font-size:8.5px;color:#c5ced8;}
+table.mil td.mc-C{text-align:center;padding-left:1px;padding-right:1px;}
+table.mil td.mc-D,table.mil td.mc-E{text-align:right;white-space:nowrap;padding-left:2px;padding-right:2px;}
 table.mil td.f-pk{background:#4a2230;color:#ffd6de;}
 table.mil td.f-gn{background:#143524;color:#c9f7d8;}
 table.mil td.f-gn2{background:#1b3320;}
@@ -383,7 +388,7 @@ table.mil td.f-bl{background:#132c45;color:#cfe6ff;}
 table.mil td.f-or{background:#3f2610;}
 table.mil tr.k-section_header td{font-weight:700;}
 table.mil tr.k-blank td{height:8px;background:#0b0e14;}
-table.mil tr.k-gear_note td.mc-A{background:#3a2a08;color:#ffd87a;border:1px solid #f5c451;font-weight:700;}
+table.mil tr.k-gear_note td{background:#3a2a08;}
 table.mil tr.k-gear_note td{background:#1a1608;}
 table.mil td.b{font-weight:700;}
 table.mil tr.mil-hit td{outline:1px solid #f5c451;outline-offset:-1px;}
@@ -393,7 +398,7 @@ table.mil tr.mil-hit td{outline:1px solid #f5c451;outline-offset:-1px;}
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v14</div>
+    <div class="app-ver">v15</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -961,12 +966,35 @@ function renderLists() {
 function milRowText(r) {
   return r.c.join(" ").toLowerCase();
 }
+var MIL_MONTHS = {January:1, February:2, March:3, April:4, May:5, June:6, July:7, August:8, September:9, October:10, November:11, December:12};
+// v15: compact date display, e.g. "Friday, April 16, 2027" -> "Fri 4/16" (data itself unchanged)
+function milDate(txt) {
+  var m = /^\s*([A-Za-z]+day),\s*([A-Za-z]+)\s+(\d{1,2}),\s*\d{4}\s*$/.exec(String(txt || ""));
+  if (!m || !MIL_MONTHS[m[2]]) return txt;
+  return m[1].slice(0, 3) + " " + MIL_MONTHS[m[2]] + "/" + Number(m[3]);
+}
+function milIsNum(txt) {
+  return /^\s*\d+(\.\d+)?\.?\s*$/.test(String(txt || ""));
+}
+// v15: pace bands (Excel merged B6:B43, B44:B68, B69:B89, B90:B115, B116:B150); open after row 150
+function milPaceBand(r) {
+  if (r.k === "gear_note") return 0;
+  var n = r.r;
+  if (n >= 6 && n <= 43) return 1;
+  if (n >= 44 && n <= 68) return 2;
+  if (n >= 69 && n <= 89) return 3;
+  if (n >= 90 && n <= 115) return 4;
+  if (n >= 116 && n <= 150) return 5;
+  return 0;
+}
+var MIL_PACE_LABEL = {1: "10 miles per day", 2: "12 miles per day", 3: "14 miles per day", 4: "16 miles per day", 5: "18 miles per day"};
+var MIL_HEADS = ["Date", "Pace", "Day", "MM", "Daily<br>MI", "Notes / Trail Info", "Water", "Food Days", "Resupply / Food"];
 function renderMileage() {
   var M = DATA.mileage || {rows: [], sections: [], headers: []};
   var q = String(state.mileageQuery || "").trim().toLowerCase();
   var daysOnly = !!state.mileageDaysOnly;
   var html = '<h2>Daily Mileage</h2>'
-    + '<div class="sub-text" style="margin-bottom:3px;">' + esc(String(M.sheet || "Daily mileage new").trim()) + ' • columns A–I • swipe sideways for all columns</div>'
+    + '<div class="sub-text" style="margin-bottom:3px;">' + esc(String(M.sheet || "Daily mileage new").trim()) + ' • swipe sideways for all columns</div>'
     + '<div class="mil-bar">'
     + '<select id="mileage-jump" aria-label="Jump to section"><option value="">Jump to section…</option>';
   html += '<option value="1">Start (Campo)</option>';
@@ -977,12 +1005,15 @@ function renderMileage() {
     + '<button class="mil-toggle ' + (daysOnly ? "on" : "") + '" data-act="mileage-days">' + (daysOnly ? "Days Only" : "All Rows") + '</button>'
     + '<input class="mil-search" type="search" id="mileage-search" placeholder="Search date, place, note…" value="' + esc(state.mileageQuery || "") + '">'
     + '</div>';
-  html += '<div class="mil-wrap" id="mileage-wrap"><table class="mil"><thead><tr>';
-  for (var h = 0; h < M.headers.length; h++) {
-    html += '<th class="mc-' + M.cols[h] + '">' + esc(M.cols[h]) + ' · ' + esc(M.headers[h]) + '</th>';
+  html += '<div class="mil-wrap" id="mileage-wrap"><table class="mil"><colgroup>'
+    + '<col class="mc-A"><col class="mc-B"><col class="mc-C"><col class="mc-D"><col class="mc-E"><col class="mc-F"><col class="mc-G"><col class="mc-H"><col class="mc-I">'
+    + '</colgroup><thead><tr>';
+  for (var h = 0; h < 9; h++) {
+    html += '<th class="mc-' + M.cols[h] + '">' + MIL_HEADS[h] + '</th>';
   }
   html += '</tr></thead><tbody>';
-  var shown = 0;
+  // 1) collect visible rows (same filtering as v14)
+  var vis = [];
   for (var i = 0; i < M.rows.length; i++) {
     var r = M.rows[i];
     if (daysOnly && !(r.k === "day" || r.k === "rest_day" || r.k === "section_header" || r.k === "gear_note" || r.k === "header")) continue;
@@ -995,12 +1026,47 @@ function renderMileage() {
       }
       if (!any) continue;
     }
-    shown++;
-    var idAttr = ' id="mr-' + r.r + (r.k === "gear_note" ? "-gear" : "") + '"';
-    html += '<tr class="k-' + esc(r.k) + (hit ? " mil-hit" : "") + '" data-row="' + r.r + '"' + idAttr + '>';
+    vis.push({r: r, hit: !!hit});
+  }
+  // 2) pace rowspan over contiguous visible rows sharing a band
+  var span = [];
+  for (var v = 0; v < vis.length; v++) {
+    var band = milPaceBand(vis[v].r);
+    if (band && v > 0 && milPaceBand(vis[v - 1].r) === band) { span[v] = 0; continue; }
+    var n = 1;
+    if (band) { while (v + n < vis.length && milPaceBand(vis[v + n].r) === band) n++; }
+    span[v] = n;
+  }
+  var shown = vis.length;
+  for (var v2 = 0; v2 < vis.length; v2++) {
+    var r2 = vis[v2].r;
+    var idAttr = ' id="mr-' + r2.r + (r2.k === "gear_note" ? "-gear" : "") + '"';
+    html += '<tr class="k-' + esc(r2.k) + (vis[v2].hit ? " mil-hit" : "") + '" data-row="' + r2.r + '"' + idAttr + '>';
+    if (r2.k === "gear_note") {
+      // gear note spans the whole row so it stays readable with the narrow Date column
+      html += '<td class="mc-A mil-gear" colspan="9"><span class="mil-gear-txt">⚙ ' + esc(r2.c[0]) + '</span></td>';
+      html += '</tr>';
+      continue;
+    }
+    // section descriptions stored in column E: let them run across E–I instead of stretching Daily MI
+    var eSpan = (r2.k === "section_header" && r2.c[4].trim() && !milIsNum(r2.c[4])) ? 5 : 1;
     for (var c = 0; c < 9; c++) {
-      var cls = 'mc-' + M.cols[c] + (r.f[c] ? ' f-' + r.f[c] : '') + ((r.b || []).indexOf(c) !== -1 ? ' b' : '');
-      html += '<td class="' + cls + '">' + esc(r.c[c]) + '</td>';
+      if (c > 4 && eSpan === 5) continue;
+      var cls = 'mc-' + M.cols[c] + (r2.f[c] ? ' f-' + r2.f[c] : '') + ((r2.b || []).indexOf(c) !== -1 ? ' b' : '');
+      var txt = r2.c[c];
+      if (c === 0) txt = milDate(txt);
+      if (c === 1) {
+        if (span[v2] === 0) continue;
+        var b = milPaceBand(r2);
+        html += '<td class="mc-B mil-pace' + (b ? ' mil-pace-on' : '') + '"' + (span[v2] > 1 ? ' rowspan="' + span[v2] + '"' : '') + ' data-band="' + b + '">'
+          + (b ? '<span>' + esc(MIL_PACE_LABEL[b]) + '</span>' : '') + '</td>';
+        continue;
+      }
+      if ((c === 2 || c === 3 || c === 4) && txt.trim() && !milIsNum(txt) && !(c === 4 && eSpan === 5)) cls += ' mil-txt';
+      if (c === 3 && txt.trim() && !milIsNum(txt)) cls += ' mil-left';
+      var cs = (c === 4 && eSpan === 5) ? ' colspan="5"' : '';
+      if (c === 4 && eSpan === 5) cls += ' mil-secdesc';
+      html += '<td class="' + cls + '"' + cs + '>' + esc(txt) + '</td>';
     }
     html += '</tr>';
   }
