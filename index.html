@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v21</title>
+<title>PCT 2027 — v22</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -416,6 +416,10 @@ table.mil tr.mil-hit td{outline:1px solid #f5c451;outline-offset:-1px;}
 .act-live{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;padding:3px 5px;margin-bottom:4px;font-size:9.5px;line-height:1.3;}
 .card.act-passed{opacity:0.5;}
 .card.act-next{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset;}
+/* v22: every Dates stop gets a clearly visible box; mail-box (green) and NEXT STOP (blue) accents stay */
+.card.date-stop{border:1.5px solid #7f9cc9;}
+.card.date-stop.card-accent{border-color:var(--acc);}
+.card.date-stop.act-next{border-color:var(--blue);}
 /* v19/v20: My Pack auto banner */
 .pack-auto{padding:3px 5px;margin-bottom:4px;font-size:9.5px;line-height:1.3;display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;}
 .pack-auto .btn-ghost{font-size:8.5px;min-height:22px;padding:2px 5px;white-space:nowrap;}
@@ -445,7 +449,7 @@ table.mil tr.mil-here td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v21</div>
+    <div class="app-ver">v22</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -1181,7 +1185,7 @@ function renderDates() {
         aTop = '<div class="act-recalc">Recalc: Day ' + rd + ' \u00b7 ' + esc(actDateLong(rd)) + '</div>';
       }
     }
-    html += '<div class="card ' + (isBox ? 'card-accent' : '') + aCls + '">'
+    html += '<div class="card date-stop ' + (isBox ? 'card-accent' : '') + aCls + '">'
       + '<div class="med-text" style="font-weight:700;">' + esc(st.town) + '</div>'
       + aTop
       + '<div style="margin:2px 0;">'
