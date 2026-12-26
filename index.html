@@ -422,6 +422,13 @@ table.mil tr.mil-hit td{outline:1px solid #f5c451;outline-offset:-1px;}
 .card.date-stop.act-next{border-color:var(--blue);}
 /* v24: high-contrast Start button on the Store tab */
 .btn-start{background:#1a4b8c;color:#ffffff;border:1.5px solid #6cb4ff;font-weight:700;}
+/* v24: compact Target Days + big key Start button on one row */
+.store-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:stretch;}
+.target-compact{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:2px 4px;border:1px solid var(--line);border-radius:var(--rad);background:var(--bg);min-width:0;}
+.target-compact .compact-line{grid-template-columns:28px 34px 28px;gap:3px;}
+.target-compact .step-btn{padding:2px 0;min-height:26px;}
+.target-compact .tgt-note{max-width:104px;}
+.btn-start-big{width:100%;min-height:46px;font-size:11px;font-weight:800;letter-spacing:0.2px;padding:4px 6px;line-height:1.2;}
 /* v19/v20: My Pack auto banner */
 .pack-auto{padding:3px 5px;margin-bottom:4px;font-size:9.5px;line-height:1.3;display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;}
 .pack-auto .btn-ghost{font-size:8.5px;min-height:22px;padding:2px 5px;white-space:nowrap;}
@@ -1024,18 +1031,22 @@ function renderStore() {
 
   // 1. Compact top controls: Target Days + Booster + Stop picker
   html += '<div class="card compact-card">'
+    + '<div class="store-top" id="store-top">'
+    + '<div class="target-compact" id="target-compact">'
+    + '<div class="tl">Target Days</div>'
     + '<div class="compact-line">'
     + '<button class="step-btn" data-act="days-dec">−</button>'
-    + '<div style="text-align:center;"><div class="tl">Target Days</div><div class="step-val has-val" id="target-days-val">' + m.days + 'd</div></div>'
+    + '<div class="step-val has-val" id="target-days-val" style="text-align:center;">' + m.days + 'd</div>'
     + '<button class="step-btn" data-act="days-inc">+</button>'
     + '</div>'
     + tgtNote
-    + '<div class="row-2" style="margin-top:4px;">'
-    + '<button class="' + (state.booster ? "btn-warn" : "btn-ghost") + '" style="font-size:9.5px;" data-act="toggle-booster">'
-    + '20-Mi Booster<br>' + (state.booster ? "ON (2,750/d)" : "OFF (2,426/d)") + '</button>'
-    + '<button class="btn-start" style="font-size:9.5px;" data-act="toggle-stop-picker">'
-    + (state.showStopPicker ? "Hide Starts ▲" : (selStop ? "Start ▼<br>" + esc(selStop.day) : "Pick Start ▼"))
-    + '</button></div>';
+    + '</div>'
+    + '<button class="btn-start btn-start-big" data-act="toggle-stop-picker">'
+    + (state.showStopPicker ? "Hide Starts ▲" : (selStop ? "Start ▼ " + esc(selStop.day) : "Pick Start ▼"))
+    + '</button>'
+    + '</div>'
+    + '<button class="btn-full ' + (state.booster ? "btn-warn" : "btn-ghost") + '" style="font-size:9.5px;margin-top:4px;" data-act="toggle-booster">'
+    + '20-Mi Booster: ' + (state.booster ? "ON (2,750/d)" : "OFF (2,426/d)") + '</button>';
 
   if (selStop) {
     html += '<div class="sub-text" style="margin-top:3px;"><b>' + esc(selStop.day) + ' — ' + esc(selStop.town) + '</b>'
