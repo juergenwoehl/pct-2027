@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v32</title>
+<title>PCT 2027 — v33</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -462,7 +462,7 @@ table.mil tr.mil-here td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v32</div>
+    <div class="app-ver">v33</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -1036,7 +1036,7 @@ function renderStore() {
   html += '<div class="card compact-card">'
     + '<div class="store-top" id="store-top">'
     + '<div class="target-compact" id="target-compact">'
-    + '<div class="tl">Target Days</div>'
+    + '<div class="tl">Days to Next Resupply</div>'
     + '<div class="compact-line">'
     + '<button class="step-btn" data-act="days-dec">−</button>'
     + '<div class="step-val has-val" id="target-days-val" style="text-align:center;">' + m.days + 'd</div>'
@@ -1423,7 +1423,7 @@ function renderShoppingList(items, mapKey, queryKey, inputId, subtitle) {
 function renderLists() {
   var html = '<h2>Shopping &amp; Pocket</h2>'
     + '<div class="subtabs">'
-    + '<button class="subtab-btn ' + (state.listsSub === "pocket" ? "active" : "") + '" data-act="lists-sub" data-val="pocket">Pocket (2) v32</button>'
+    + '<button class="subtab-btn ' + (state.listsSub === "pocket" ? "active" : "") + '" data-act="lists-sub" data-val="pocket">Pocket (2) v33</button>'
     + '<button class="subtab-btn ' + (state.listsSub === "shop23" ? "active" : "") + '" data-act="lists-sub" data-val="shop23">Resupply List (2)</button>'
     + '<button class="subtab-btn ' + (state.listsSub === "master21" ? "active" : "") + '" data-act="lists-sub" data-val="master21">Master List (v21)</button>'
     + '</div>'
@@ -1431,7 +1431,7 @@ function renderLists() {
 
   if (state.listsSub === "pocket") {
     var q = state.pocketQuery.trim().toLowerCase();
-    html += '<div class="sub-text" style="margin-bottom:4px;">Pocket (2) — In-Store Phone Pocket Card v32</div>'
+    html += '<div class="sub-text" style="margin-bottom:4px;">Pocket (2) — In-Store Phone Pocket Card v33</div>'
       + '<input class="search-input" type="search" id="pocket-search" placeholder="Search pocket card..." value="' + esc(state.pocketQuery) + '">';
     var lastCat = "";
     for (var i = 0; i < DATA.pocketCard.length; i++) {
