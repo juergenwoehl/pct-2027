@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v39</title>
+<title>PCT 2027 — v40</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -472,7 +472,7 @@ table.mil tr.mil-here td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v39</div>
+    <div class="app-ver">v40</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -1099,7 +1099,7 @@ function baseWeightValue() {
 }
 function waterLitersValue() {
   var n = Number(state.waterLiters);
-  if (n === 2 || n === 3 || n === 4) return n;
+  if (n === 1 || n === 2 || n === 3 || n === 4) return n;
   return 0;
 }
 function renderWeightStrip() {
@@ -1122,7 +1122,7 @@ function renderWeightStrip() {
   }
   html += '<a class="wt-link" href="https://lighterpack.com/r/2qo84q" target="_blank" rel="noopener">LighterPack ↗</a>'
     + '<span class="sub-text" style="margin-left:2px;">Water:</span>';
-  var opts = [0, 2, 3, 4];
+  var opts = [0, 1, 2, 3, 4];
   for (var w = 0; w < opts.length; w++) {
     var L = opts[w];
     var label = L + "L";
