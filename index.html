@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v37</title>
+<title>PCT 2027 — v38</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -462,7 +462,7 @@ table.mil tr.mil-here td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v37</div>
+    <div class="app-ver">v38</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -1477,42 +1477,9 @@ function renderShoppingList(items, mapKey, queryKey, inputId, subtitle) {
 }
 
 function renderLists() {
-  var html = '<h2>Shopping &amp; Pocket</h2>'
-    + '<div class="subtabs">'
-    + '<button class="subtab-btn ' + (state.listsSub === "pocket" ? "active" : "") + '" data-act="lists-sub" data-val="pocket">Pocket (2) v37</button>'
-    + '<button class="subtab-btn ' + (state.listsSub === "shop23" ? "active" : "") + '" data-act="lists-sub" data-val="shop23">Resupply List (2)</button>'
-    + '<button class="subtab-btn ' + (state.listsSub === "master21" ? "active" : "") + '" data-act="lists-sub" data-val="master21">Master List (v21)</button>'
-    + '</div>'
+  var html = '<h2>Master List</h2>'
     + '<div class="sub-text" style="margin-bottom:4px;">Day 1 breakfast is served at Campo (excluded from Start Kit).</div>';
-
-  if (state.listsSub === "pocket") {
-    var q = state.pocketQuery.trim().toLowerCase();
-    html += '<div class="sub-text" style="margin-bottom:4px;">Pocket (2) — In-Store Phone Pocket Card v37</div>'
-      + '<input class="search-input" type="search" id="pocket-search" placeholder="Search pocket card..." value="' + esc(state.pocketQuery) + '">';
-    var lastCat = "";
-    for (var i = 0; i < DATA.pocketCard.length; i++) {
-      var x = DATA.pocketCard[i];
-      if (q && (x.item + " " + x.aisle + " " + x.rule + " " + x.cat).toLowerCase().indexOf(q) === -1) continue;
-      if (x.cat !== lastCat) { lastCat = x.cat; html += '<h3>' + esc(lastCat) + '</h3>'; }
-      var done = !!state.checkedPocket[x.id];
-      html += '<button class="check-row ' + (done ? 'done' : '') + '" data-act="toggle-check" data-map="checkedPocket" data-id="' + x.id + '">'
-        + '<div class="check-box">' + (done ? '✓' : '') + '</div>'
-        + '<div class="check-body">'
-        + '<div class="med-text" style="font-weight:700;">' + esc(x.item) + '</div>'
-        + '<div style="margin:2px 0;">'
-        + '<span class="badge">' + esc(x.aisle) + '</span>'
-        + (x.q4 ? '<span class="badge badge-ok">4d: ' + esc(x.q4) + '</span>' : '')
-        + (x.q6 ? '<span class="badge badge-blue">6–7d: ' + esc(x.q6) + '</span>' : '')
-        + (x.boost ? '<span class="badge badge-warn">Boost: ' + esc(x.boost) + '</span>' : '')
-        + '</div>'
-        + '<div class="sub-text">' + esc(x.rule) + '</div>'
-        + '</div></button>';
-    }
-  } else if (state.listsSub === "shop23") {
-    html += renderShoppingList(DATA.shoppingV23, "checkedShop23", "shop23Query", "shop23-search", "Resupply Shopping List (2) — v23 with Small-Store Backups");
-  } else {
-    html += renderShoppingList(DATA.masterV21, "checkedMaster21", "master21Query", "master21-search", "Master Shopping List (v21) — Bulk & Town List");
-  }
+  html += renderShoppingList(DATA.masterV21, "checkedMaster21", "master21Query", "master21-search", "Master Shopping List — Bulk & Town List");
   return html;
 }
 
@@ -1918,8 +1885,6 @@ function render() {
     });
   }
   bindSearch("resupply-search", "resupplyQuery");
-  bindSearch("pocket-search", "pocketQuery");
-  bindSearch("shop23-search", "shop23Query");
   bindSearch("master21-search", "master21Query");
   bindSearch("mileage-search", "mileageQuery");
   var jump = document.getElementById("mileage-jump");
@@ -2095,7 +2060,6 @@ document.addEventListener("click", function(e) {
     if (!state.boxStatus[bid]) state.boxStatus[bid] = {};
     state.boxStatus[bid][flag] = !state.boxStatus[bid][flag];
   }
-  else if (act === "lists-sub") state.listsSub = btn.dataset.val;
   else if (act === "toggle-check") {
     var map = btn.dataset.map, cid = btn.dataset.id;
     if (state[map][cid]) delete state[map][cid];
