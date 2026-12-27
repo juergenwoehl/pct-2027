@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v38</title>
+<title>PCT 2027 — v39</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -456,13 +456,23 @@ table.mil tr.mil-here td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
 .kit-row-name .meta-text{display:block;}
 .kit-edited .step-val{color:var(--warn);}
 .kit-tag{font-size:8.5px;}
+
+.wt-strip{padding:5px 6px;margin-bottom:4px;}
+.wt-line{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;}
+.wt-food{font-size:11px;font-weight:800;}
+.wt-total{font-size:11px;font-weight:800;color:var(--acc);}
+.wt-controls{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:4px;}
+.wt-pill{font-size:8.5px;font-weight:700;padding:3px 6px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;min-height:22px;line-height:1.2;}
+.wt-pill.on{background:var(--acc);color:#fff;border-color:var(--acc);}
+.wt-link{font-size:8.5px;font-weight:700;margin-left:2px;}
+.wt-in{width:52px;font-size:11px;padding:2px 4px;min-height:22px;}
 </style>
 </head>
 <body>
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v38</div>
+    <div class="app-ver">v39</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -510,7 +520,10 @@ var DEFAULT_STATE = {
   shop23Query: "",
   master21Query: "",
   mileageQuery: "",
-  mileageDaysOnly: false
+  mileageDaysOnly: false,
+  baseWeightLb: 8.49,
+  waterLiters: 0,
+  baseWeightEdit: false
 };
 
 function loadState() {
@@ -1069,6 +1082,57 @@ function renderKitEditor() {
   return h;
 }
 
+
+function packFoodOz() {
+  var PE = packEffective();
+  var oz = 0;
+  for (var i = 0; i < DATA.foodItems.length; i++) {
+    var it = DATA.foodItems[i];
+    oz += Number(PE[it.id] || 0) * Number(it.oz || 0);
+  }
+  return oz;
+}
+function baseWeightValue() {
+  var n = Number(state.baseWeightLb);
+  if (!isFinite(n) || n < 0) return 8.49;
+  return n;
+}
+function waterLitersValue() {
+  var n = Number(state.waterLiters);
+  if (n === 2 || n === 3 || n === 4) return n;
+  return 0;
+}
+function renderWeightStrip() {
+  var foodLb = packFoodOz() / 16;
+  var base = baseWeightValue();
+  var waterL = waterLitersValue();
+  var waterLb = waterL * 2.20462;
+  var total = base + foodLb + waterLb;
+  var html = '<div class="card wt-strip" id="weight-strip">'
+    + '<div class="wt-line">'
+    + '<span class="wt-food" id="wt-food">Food: ' + foodLb.toFixed(1) + ' lb</span>'
+    + '<span class="wt-total" id="wt-total">Total Pack: ' + total.toFixed(1) + ' lb</span>'
+    + '</div>'
+    + '<div class="wt-controls">';
+  if (state.baseWeightEdit) {
+    html += '<input class="wt-in" id="base-weight-input" type="number" inputmode="decimal" min="0" max="40" step="0.01" value="' + base.toFixed(2) + '" aria-label="Base weight in pounds">'
+      + '<button class="wt-pill on" data-act="base-save" type="button">Save</button>';
+  } else {
+    html += '<button class="wt-pill" data-act="base-edit" type="button" id="base-weight-pill">Base ' + base.toFixed(2) + ' lb ✎</button>';
+  }
+  html += '<a class="wt-link" href="https://lighterpack.com/r/2qo84q" target="_blank" rel="noopener">LighterPack ↗</a>'
+    + '<span class="sub-text" style="margin-left:2px;">Water:</span>';
+  var opts = [0, 2, 3, 4];
+  for (var w = 0; w < opts.length; w++) {
+    var L = opts[w];
+    var label = L + "L";
+    if (L === waterL && L > 0) label += " +" + (L * 2.20462).toFixed(1) + " lb";
+    html += '<button class="wt-pill' + (L === waterL ? " on" : "") + '" data-act="water-set" data-l="' + L + '" type="button">' + label + '</button>';
+  }
+  html += '</div></div>';
+  return html;
+}
+
 function renderStore() {
   if (kitEditorOpen()) return renderKitEditor();
   var PE = packEffective();
@@ -1086,7 +1150,7 @@ function renderStore() {
   var fishOver = m.fishCount > 3;
   var evooOver = m.evooPerDay > 2.001;
 
-  var html = renderActualPanel("store");
+  var html = renderWeightStrip() + renderActualPanel("store");
 
   // 1. Compact top controls: Target Days + Booster + Stop picker
   html += '<div class="card compact-card">'
@@ -1975,6 +2039,14 @@ document.addEventListener("click", function(e) {
 
   if (act === "days-dec") { state.targetDays = Math.max(1, state.targetDays - 1); if (actActive()) state.actualDaysManual = true; }
   else if (act === "days-inc") { state.targetDays = Math.min(10, state.targetDays + 1); if (actActive()) state.actualDaysManual = true; }
+  else if (act === "water-set") { state.waterLiters = Number(btn.dataset.l) || 0; }
+  else if (act === "base-edit") { state.baseWeightEdit = true; }
+  else if (act === "base-save") {
+    var bin = document.getElementById("base-weight-input");
+    var bv = bin ? Number(bin.value) : NaN;
+    if (isFinite(bv) && bv >= 0 && bv <= 40) state.baseWeightLb = Math.round(bv * 100) / 100;
+    state.baseWeightEdit = false;
+  }
   else if (act === "toggle-booster") state.booster = !state.booster;
   else if (act === "toggle-stop-picker") state.showStopPicker = !state.showStopPicker;
   else if (act === "pick-stop") {
@@ -2072,6 +2144,14 @@ document.addEventListener("click", function(e) {
 
 document.addEventListener("change", function(e) {
   var el = e.target;
+  if (el && el.id === "base-weight-input") {
+    var bv = Number(el.value);
+    if (isFinite(bv) && bv >= 0 && bv <= 40) state.baseWeightLb = Math.round(bv * 100) / 100;
+    state.baseWeightEdit = false;
+    saveState();
+    render();
+    return;
+  }
   if (!el || !el.dataset || !el.dataset.actf) return;
   var where = (el.closest("[id^='act-panel-']") || {id: ""}).id.replace("act-panel-", "");
   if (actCommit(el.dataset.actf, el.value, where)) { saveState(); render(); }
