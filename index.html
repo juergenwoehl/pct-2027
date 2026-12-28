@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v40</title>
+<title>PCT 2027 — v41</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -472,7 +472,7 @@ table.mil tr.mil-here td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v40</div>
+    <div class="app-ver">v41</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -523,7 +523,8 @@ var DEFAULT_STATE = {
   mileageDaysOnly: false,
   baseWeightLb: 8.49,
   waterLiters: 0,
-  baseWeightEdit: false
+  baseWeightEdit: false,
+  includePlannedWeight: false
 };
 
 function loadState() {
@@ -1088,7 +1089,27 @@ function packFoodOz() {
   var oz = 0;
   for (var i = 0; i < DATA.foodItems.length; i++) {
     var it = DATA.foodItems[i];
-    oz += Number(PE[it.id] || 0) * Number(it.oz || 0);
+    var c = Number(state.cart[it.id] || 0);
+    if (isWholeItem(it)) c = evooWhole(c);
+    oz += (Number(PE[it.id] || 0) + c) * Number(it.oz || 0);
+  }
+  return oz;
+}
+// Ounces still needed to cover Days to Next Resupply, beyond My Pack + Cart.
+// Same shortfall as Shop (need - pack - cart), so nothing already carried or bought is counted twice.
+function plannedShortOz() {
+  var PE = packEffective();
+  var days = Math.max(1, state.targetDays);
+  var oz = 0;
+  for (var i = 0; i < DATA.foodItems.length; i++) {
+    var it = DATA.foodItems[i];
+    if (it.isBackup) continue;
+    var c = Number(state.cart[it.id] || 0);
+    if (isWholeItem(it)) c = evooWhole(c);
+    var have = Number(PE[it.id] || 0) + c;
+    var need = shopNeed(it, days, state.booster);
+    var short = Math.max(0, need - have);
+    if (short > 0) oz += short * Number(it.oz || 0);
   }
   return oz;
 }
@@ -1103,15 +1124,18 @@ function waterLitersValue() {
   return 0;
 }
 function renderWeightStrip() {
-  var foodLb = packFoodOz() / 16;
+  var plannedOn = !!state.includePlannedWeight;
+  var foodOz = packFoodOz() + (plannedOn ? plannedShortOz() : 0);
+  var foodLb = foodOz / 16;
   var base = baseWeightValue();
   var waterL = waterLitersValue();
   var waterLb = waterL * 2.20462;
   var total = base + foodLb + waterLb;
   var html = '<div class="card wt-strip" id="weight-strip">'
     + '<div class="wt-line">'
-    + '<span class="wt-food" id="wt-food">Food: ' + foodLb.toFixed(1) + ' lb</span>'
+    + '<span class="wt-food" id="wt-food">' + (plannedOn ? "Food + Plan: " : "Food: ") + foodLb.toFixed(1) + ' lb</span>'
     + '<span class="wt-total" id="wt-total">Total Pack: ' + total.toFixed(1) + ' lb</span>'
+    + '<button class="wt-pill' + (plannedOn ? " on" : "") + '" data-act="toggle-planned-weight" type="button" id="planned-weight-btn" style="margin-left:auto;">' + (plannedOn ? "✓ + Planned Food" : "+ Planned Food") + '</button>'
     + '</div>'
     + '<div class="wt-controls">';
   if (state.baseWeightEdit) {
@@ -2040,6 +2064,7 @@ document.addEventListener("click", function(e) {
   if (act === "days-dec") { state.targetDays = Math.max(1, state.targetDays - 1); if (actActive()) state.actualDaysManual = true; }
   else if (act === "days-inc") { state.targetDays = Math.min(10, state.targetDays + 1); if (actActive()) state.actualDaysManual = true; }
   else if (act === "water-set") { state.waterLiters = Number(btn.dataset.l) || 0; }
+  else if (act === "toggle-planned-weight") { state.includePlannedWeight = !state.includePlannedWeight; }
   else if (act === "base-edit") { state.baseWeightEdit = true; }
   else if (act === "base-save") {
     var bin = document.getElementById("base-weight-input");
