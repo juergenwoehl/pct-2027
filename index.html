@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v56</title>
+<title>PCT 2027 — v57</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -500,7 +500,7 @@ table.mil tr.mil-resupply:focus-visible td{outline:1px solid var(--blue);outline
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v56</div>
+    <div class="app-ver">v57</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -511,7 +511,7 @@ table.mil tr.mil-resupply:focus-visible td{outline:1px solid var(--blue);outline
   <div class="nav-row-4">
     <button class="nav-btn" data-tab="store">Store</button>
     <button class="nav-btn" data-tab="boxes">Boxes</button>
-    <button class="nav-btn" data-tab="dates">Dates</button>
+    <button class="nav-btn" data-tab="dates">Resupply</button>
     <button class="nav-btn" data-tab="mileage">Mileage</button>
   </div>
   <div class="nav-row-2">
@@ -1620,8 +1620,7 @@ function renderBoxes() {
 
 function renderDates() {
   var AC = actCompute();
-  var html = '<h2>2027 Resupply &amp; Dates</h2>'
-    + '<div class="sub-text" style="margin-bottom:4px;">2027 Resupply &amp; Dates</div>'
+  var html = '<h2>Resupply</h2>'
     + renderActualPanel("dates");
   if (AC) {
     var P0 = actPlan();
