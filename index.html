@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v49</title>
+<title>PCT 2027 — v50</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -500,7 +500,7 @@ table.mil tr.mil-resupply:focus-visible td{outline:1px solid var(--blue);outline
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v49</div>
+    <div class="app-ver">v50</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -760,11 +760,26 @@ function kitLatestPicked(ctx) {
   }
   return latest;
 }
-// Start Kit whey (fp_12) is for breakfasts on Days 2, 3 and 4; none is used on Day 1. Electrolytes keep the original countdown.
-function startKitSkipDay1(it) { return it && it.id === "fp_12"; }
-function startKitEatenFor(it, eaten) {
+// Start Kit (Days 1-4) consumption follows the Meals tab:
+// - Day 1 breakfast served at Campo (no whey, oats, or hemp hearts on Day 1; 1/day on Days 2-4)
+// - Days 1-2 lunches are fresh sourdough/prosciutto & Day 2 dinner is Lake Morena Malt Shop restaurant
+//   (tuna, EVOO, mayo, tamari, salt/pepper, FD veg, white rice, and corn tortillas start Day 3)
+// - Electrolytes: 2 packets used on Day 1 PM and Day 3 PM
+function startKitConsumed(it, eaten) {
   eaten = Math.max(0, Number(eaten) || 0);
-  return startKitSkipDay1(it) ? Math.max(0, eaten - 1) : eaten;
+  if (!it) return 0;
+  var id = it.id;
+  if (id === "fp_12" || id === "fp_13" || id === "fp_15") return Math.max(0, eaten - 1);
+  if (id === "fp_41") {
+    if (eaten < 1) return 0;
+    if (eaten < 3) return 1;
+    return Math.max(2, eaten - 1);
+  }
+  if (id === "fp_24" || id === "fp_32" || id === "fp_33" || id === "fp_34" || id === "fp_35" || id === "fp_38") {
+    return Math.max(0, eaten - 2);
+  }
+  if (id === "fp_26" || id === "fp_27") return Math.max(0, eaten - 2) * 1.5;
+  return eaten * packRate(it);
 }
 // Box 1 (Mt. Laguna) whey (fp_12) and 1:1 electrolytes (fp_41) are scheduled for Days 5, 6, 9, 10 (none on Days 7-8 in Julian).
 function boxEatenFor(src, it, day, eaten) {
@@ -776,18 +791,30 @@ function boxEatenFor(src, it, day, eaten) {
   }
   return eaten;
 }
-function kitLeftOf(srcIndex, it, ctx, kitEaten) {
+function kitLeftOfWithQty(srcIndex, it, ctx, kitEaten, useDef) {
   var L = kitSources();
   var src = L[srcIndex];
-  var eaten = srcIndex === 0 ? kitEaten : Math.max(0, ctx.day - kitSrcDay(src));
-  if (srcIndex === 0) eaten = startKitEatenFor(it, eaten);
-  else eaten = boxEatenFor(src, it, ctx.day, eaten);
-  if (isWholeItem(it)) return Math.max(0, evooWhole(kitQtyOf(src.key, it.id)) - evooEatenPkts(eaten, packRate(it)));
-  return Math.max(0, kitQtyOf(src.key, it.id) - eaten * packRate(it));
+  var base = useDef ? kitDefQty(src.key, it.id) : kitQtyOf(src.key, it.id);
+  if (srcIndex === 0) {
+    var cons = startKitConsumed(it, kitEaten);
+    if (isWholeItem(it)) return Math.max(0, evooWhole(base) - Math.floor(cons + 0.0001));
+    return Math.max(0, base - cons);
+  }
+  var eaten = boxEatenFor(src, it, ctx.day, Math.max(0, ctx.day - kitSrcDay(src)));
+  if (isWholeItem(it)) return Math.max(0, evooWhole(base) - evooEatenPkts(eaten, packRate(it)));
+  return Math.max(0, base - eaten * packRate(it));
+}
+function kitLeftOf(srcIndex, it, ctx, kitEaten) {
+  return kitLeftOfWithQty(srcIndex, it, ctx, kitEaten, false);
 }
 function kitCombinedLeft(latest, it, ctx, kitEaten) {
   var q = 0;
   for (var s = 0; s <= latest; s++) q += kitLeftOf(s, it, ctx, kitEaten);
+  return q;
+}
+function kitCombinedDefLeft(latest, it, ctx, kitEaten) {
+  var q = 0;
+  for (var s = 0; s <= latest; s++) q += kitLeftOfWithQty(s, it, ctx, kitEaten, true);
   return q;
 }
 function kitCombinedAny(latest, ctx, kitEaten) {
@@ -798,9 +825,14 @@ function kitCombinedAny(latest, ctx, kitEaten) {
 }
 
 function packKitLeft(it, eaten) {
-  eaten = startKitEatenFor(it, eaten);
-  if (isWholeItem(it)) return Math.max(0, evooWhole(packKitQty(it)) - evooEatenPkts(eaten, packRate(it)));
-  return Math.max(0, packKitQty(it) - eaten * packRate(it));
+  var cons = startKitConsumed(it, eaten);
+  if (isWholeItem(it)) return Math.max(0, evooWhole(packKitQty(it)) - Math.floor(cons + 0.0001));
+  return Math.max(0, packKitQty(it) - cons);
+}
+function packKitDefLeft(it, eaten) {
+  var cons = startKitConsumed(it, eaten);
+  if (isWholeItem(it)) return Math.max(0, evooWhole(kitDefQty("start", it.id)) - Math.floor(cons + 0.0001));
+  return Math.max(0, kitDefQty("start", it.id) - cons);
 }
 function packInKitWindow(eaten) {
   for (var i = 0; i < DATA.foodItems.length; i++) {
@@ -1002,8 +1034,44 @@ function shopWarnerBoxComplete() {
   }
   return true;
 }
+function fullMealWindowDays(key) {
+  if (key === "start") return 4;
+  if (key === "boxMtLaguna") return 3;
+  if (key === "box1") return 4;
+  if (key === "box2") return 8;
+  return 0;
+}
+function activeFullMealPlan(B) {
+  if (!B) return null;
+  var key = B.mode === "kit" ? "start" : (B.mode === "box" && B.src ? B.src.key : null);
+  var win = fullMealWindowDays(key);
+  if (!win) return null;
+  var eaten = Math.max(0, Number(B.eaten) || 0);
+  if (eaten >= win) return null;
+  var plannedRem = (B.C && B.C.next) ? Math.max(1, B.C.next.whole)
+    : Math.max(1, Number((DATA.resupplyStops[state.selectedStopIdx >= 0 ? state.selectedStopIdx : 0] || {}).estDays) || 1);
+  var remKitDays = Math.max(1, win - eaten);
+  return { key: key, win: win, eaten: eaten, plannedRem: plannedRem, remKitDays: remKitDays, B: B };
+}
 function shopNeed(it, days, booster) {
-  if (shopStartKitComplete() || shopMtLagunaBoxComplete() || shopWarnerBoxComplete()) return 0;
+  if (it.isBackup) return 0;
+  var C = storeCompute();
+  var stopIdx = C ? C.prevIdx : (state.selectedStopIdx < 0 ? 0 : state.selectedStopIdx);
+  // Northern Terminus (final celebration stop): no resupply needed
+  if (stopIdx >= DATA.resupplyStops.length - 1) return 0;
+  var B = packBasis();
+  var fm = activeFullMealPlan(B);
+  if (fm) {
+    var baseNeed = B.mode === "kit"
+      ? packKitDefLeft(it, B.eaten)
+      : kitCombinedDefLeft(B.latest, it, B.ctx, B.kitEaten);
+    if (days <= fm.remKitDays) {
+      if (days < fm.plannedRem) return Math.ceil(baseNeed * (days / fm.plannedRem));
+      return baseNeed;
+    }
+    var extraDays = days - fm.remKitDays;
+    return Math.ceil(baseNeed + autoQtyForItem(it, extraDays, booster));
+  }
   return Math.ceil(autoQtyForItem(it, days, booster));
 }
 function computeStoreMetrics() {
@@ -1903,11 +1971,25 @@ function actCompute() {
     daysVs: diff / pace, nextIdx: nextIdx, prevIdx: prevIdx,
     recalc: {}, delta: 0, finishDay: P.finishDay
   };
+  function actPlanDaysBetween(mmA, mmB) {
+    var tot = 0;
+    for (var k = 0; k < P.days.length; k++) {
+      var e = P.days[k];
+      if (e.rest) continue;
+      if (e.endMM <= mmA + 0.001) continue;
+      if (e.startMM >= mmB - 0.001) break;
+      var ov = Math.min(mmB, e.endMM) - Math.max(mmA, e.startMM);
+      var sp = e.endMM - e.startMM;
+      tot += sp > 0.001 ? ov / sp : 1;
+    }
+    return tot;
+  }
   if (nextIdx >= 0) {
     var nMM = actStopMM(nextIdx);
     var miles = Math.max(0, nMM - mm);
-    var exact = miles / pace;
-    var whole = Math.max(miles > 0.001 ? 1 : 0, Math.ceil(exact - 0.001));
+    var planExact = actPlanDaysBetween(mm, nMM);
+    var exact = planExact > 0.001 ? planExact : (miles / pace);
+    var whole = Math.max(miles > 0.001 ? 1 : 0, Math.round(exact));
     if (mm === 0 && day === 1) {
       whole = actNum(stops[0].estDays) || 2;
       exact = whole;
