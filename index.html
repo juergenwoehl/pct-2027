@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v43</title>
+<title>PCT 2027 — v44</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -466,13 +466,39 @@ table.mil tr.mil-here td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
 .wt-pill.on{background:var(--acc);color:#fff;border-color:var(--acc);}
 .wt-link{font-size:8.5px;font-weight:700;margin-left:2px;}
 .wt-in{width:52px;font-size:11px;padding:2px 4px;min-height:22px;}
+
+/* v44: primary live-position controls and tappable resupply rows */
+.act-panel-v44{padding:6px;margin-bottom:5px;border-color:var(--acc);}
+.act-primary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.act-primary label{display:block;min-width:0;font-size:8.5px;font-weight:800;color:var(--acc);cursor:pointer;}
+.act-primary .act-in{display:block;margin-top:3px;height:44px;min-height:44px;padding:4px 8px;border:1.5px solid var(--acc);border-radius:6px;background:#10231e;color:var(--tx);font-size:9.5px;font-weight:700;text-align:left;}
+.act-primary .act-in:focus{outline:2px solid var(--acc);outline-offset:1px;}
+.act-update{display:block;width:100%;min-height:40px;margin-top:6px;font-size:9.5px;font-weight:800;}
+.act-secondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:stretch;margin-top:6px;}
+.act-secondary>div,.act-secondary>label{font-size:8.5px;font-weight:700;color:var(--mut);min-width:0;display:block;}
+.act-secondary .act-in{margin-top:1px;}
+.act-pace{display:block;min-height:24px;margin-top:1px;padding:5px 4px;font-size:9.5px;color:var(--tx);}
+.act-pace-note{margin-top:3px;}
+.store-leg{min-width:0;align-self:center;}
+.store-leg b{color:var(--blue);}
+.store-viewing{border-color:var(--blue);padding:6px;margin-bottom:5px;}
+.store-viewing .back-live{width:100%;min-height:38px;margin-top:5px;font-size:9.5px;}
+table.mil tr.mil-resupply{cursor:pointer;}
+table.mil tr.mil-resupply td{background:#152331;}
+table.mil tr.mil-resupply td.mc-F{box-shadow:inset 2px 0 0 #477aab;}
+table.mil tr.mil-resupply.mil-here td{background:#10283a;}
+table.mil tr.mil-resupply:focus-visible td{outline:1px solid var(--blue);outline-offset:-1px;}
+.mil-resupply-tag{display:block;color:var(--blue);font-size:8.5px;font-weight:700;margin-bottom:1px;}
+.store-top{grid-template-columns:122px minmax(0,1fr);}
+.target-compact .tl,.target-compact .tgt-note,.store-leg{word-break:normal;overflow-wrap:normal;}
+.act-in{display:block;}
 </style>
 </head>
 <body>
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v43</div>
+    <div class="app-ver">v44</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -616,8 +642,14 @@ function evooEatenPkts(eaten, rate) { return Math.floor(Math.max(0, Number(eaten
 // My Pack is derived:  auto amount for the active basis  +  per-item manual +/- tweak.
 // Basis = selected Start stop + Target Days (plan), or Actual MM (food left in pack).
 function packR1(x) { return Math.round(x * 10) / 10; }
+function storeViewingLeg() {
+  return !!(state.storeViewLeg && actActive());
+}
+function storeLiveActive() { return actActive() && !storeViewingLeg(); }
+function storeCompute() { return storeViewingLeg() ? null : actCompute(); }
+
 function packBasisKey() {
-  var C = actCompute();
+  var C = storeCompute();
   if (C) {
     var left = C.food ? C.food.left : 0;
     return ["A", C.mm, C.day, packR1(left), state.booster ? 1 : 0].join("|");
@@ -700,7 +732,7 @@ function kitShortTown(key) {
 function kitResetLabel(key) { return key === "start" ? "Reset Start Kit" : "Reset Box"; }
 // Day 1 Start Day selected (no Actual MM, My Pack mode): +/- edits the Start Kit baseline directly.
 function packDay1KitEdit() {
-  if (actActive()) return false;
+  if (storeLiveActive()) return false;
   if (state.storeMode === "shop") return false;
   var idx = state.selectedStopIdx < 0 ? 0 : state.selectedStopIdx;
   return packStopDay(idx) === 1;
@@ -752,7 +784,7 @@ function packStopDay(idx) {
 // v21: after a mail box pickup (Start picker at/after the pickup stop, or Actual MM at/past it),
 // My Pack = that box's (edited) contents - days since pickup * perDay, plus leftovers of earlier kits/boxes.
 function packBasis() {
-  var C = actCompute();
+  var C = storeCompute();
   var kitEaten;
   var ctx;
   if (C) {
@@ -898,7 +930,7 @@ function packAutoNote() {
 // While that kit is still complete (0 days eaten, nothing reduced below the packed Start Kit),
 // Shop shows 0 items to buy. Later stops, and a Start Kit the user reduced, keep the normal gap math.
 function shopStartKitComplete() {
-  if (actActive()) return false;
+  if (storeLiveActive()) return false;
   var idx = state.selectedStopIdx < 0 ? 0 : state.selectedStopIdx;
   if (idx !== 0) return false;
   var B = packBasis();
@@ -912,7 +944,7 @@ function shopStartKitComplete() {
   return true;
 }
 function shopMtLagunaBoxComplete() {
-  if (actActive()) return false;
+  if (storeLiveActive()) return false;
   var idx = state.selectedStopIdx < 0 ? 0 : state.selectedStopIdx;
   if (idx !== 2) return false;
   var B = packBasis();
@@ -925,7 +957,7 @@ function shopMtLagunaBoxComplete() {
   return true;
 }
 function shopWarnerBoxComplete() {
-  if (actActive()) return false;
+  if (storeLiveActive()) return false;
   var idx = state.selectedStopIdx < 0 ? 0 : state.selectedStopIdx;
   if (idx !== 4) return false;
   var B = packBasis();
@@ -1164,7 +1196,7 @@ function renderStore() {
   var selStop = state.selectedStopIdx >= 0 ? DATA.resupplyStops[state.selectedStopIdx] : null;
   var mode = state.storeMode === "shop" ? "shop" : "pack";
   var tgtNote = "";
-  var CT = actCompute();
+  var CT = storeCompute();
   if (CT && CT.next) {
     tgtNote = '<div class="tgt-note" id="target-days-note">' + (state.actualDaysManual && Number(state.targetDays) !== CT.next.whole
       ? "Manual (auto from MM " + actFmt(CT.mm) + ": " + CT.next.whole + "d)"
@@ -1175,8 +1207,23 @@ function renderStore() {
   var evooOver = m.evooPerDay > 2.001;
 
   var html = renderWeightStrip() + renderActualPanel("store");
+  var legStop = selStop || DATA.resupplyStops[0];
+  var legNext = legStop.nextResupply ? 'Next stop: ' + esc(legStop.nextResupply) + ' (' + legStop.estDays + 'd)' : '';
+  if (CT) {
+    legStop = DATA.resupplyStops[CT.prevIdx] || legStop;
+    legNext = CT.next ? 'Next stop: ' + esc(DATA.resupplyStops[CT.next.idx].town) + ' (' + CT.next.whole + 'd from MM ' + actFmt(CT.mm) + ')' : 'Northern Terminus reached';
+  }
+  var storeLegHtml = '<div class="sub-text store-leg" id="store-leg"><b>Resupply Day ' + (actDayNum(legStop.day) || 1) + ' — ' + esc(legStop.town) + '</b>'
+    + (legNext ? '<br>' + legNext : '') + '</div>';
+  if (storeViewingLeg()) {
+    var live = actCompute();
+    html += '<div class="card store-viewing" id="store-viewing"><div class="sub-text"><b>Viewing Resupply Day '
+      + (actDayNum(legStop.day) || 1) + ' — ' + esc(actShortName(legStop.town)) + '</b><br>Your live position is saved: MM '
+      + actFmt(live.mm) + ' • Day ' + live.day + '</div>'
+      + '<button class="btn-acc back-live" data-act="back-live">Back to Live Position</button></div>';
+  }
 
-  // 1. Compact top controls: Target Days + Booster + Stop picker
+  // 1. Compact top controls: Target Days + Booster + resupply leg
   html += '<div class="card compact-card">'
     + '<div class="store-top" id="store-top">'
     + '<div class="target-compact" id="target-compact">'
@@ -1188,25 +1235,11 @@ function renderStore() {
     + '</div>'
     + tgtNote
     + '</div>'
-    + '<button class="btn-start btn-start-big" data-act="toggle-stop-picker">'
-    + (state.showStopPicker ? "Hide Starts ▲" : (selStop ? "Start ▼ " + esc(selStop.day) : "Pick Start ▼"))
-    + '</button>'
+    + storeLegHtml
     + '</div>'
     + '<button class="btn-full ' + (state.booster ? "btn-warn" : "btn-ghost") + '" style="font-size:9.5px;margin-top:4px;" data-act="toggle-booster">'
     + '20-Mi Booster: ' + (state.booster ? "ON (2,750/d)" : "OFF (2,426/d)") + '</button>';
 
-  if (selStop) {
-    html += '<div class="sub-text" style="margin-top:3px;"><b>' + esc(selStop.day) + ' — ' + esc(selStop.town) + '</b>'
-      + (selStop.nextResupply ? '<br>Next stop: ' + esc(selStop.nextResupply) + ' (' + selStop.estDays + 'd)' : '') + '</div>';
-  }
-  if (state.showStopPicker) {
-    html += '<div class="divider"></div><div class="sub-text" style="margin-bottom:3px;">Tap the start you are leaving from — sets days to the next resupply:</div>';
-    for (var si = 0; si < DATA.resupplyStops.length; si++) {
-      var st = DATA.resupplyStops[si];
-      html += '<button class="btn-full ' + (si === state.selectedStopIdx ? "btn-acc" : "btn-ghost") + '" style="margin-bottom:3px;text-align:left;font-size:9.5px;" data-act="pick-stop" data-idx="' + si + '">'
-        + esc(st.day) + ' • ' + esc(st.town) + ' (' + st.estDays + 'd)' + (st.isResupplyTarget === false ? ' • meal stop' : '') + '</button>';
-    }
-  }
   html += '</div>';
 
   // 2. Compact IBS guardrail warnings only
@@ -1605,12 +1638,18 @@ function milPaceBand(r) {
 }
 var MIL_PACE_LABEL = {1: "10 miles per day", 2: "12 miles per day", 3: "14 miles per day", 4: "16 miles per day", 5: "18 miles per day"};
 var MIL_HEADS = ["Date", "Pace", "Day", "MM", "Daily<br>MI", "Notes / Trail Info", "Water", "Food Days", "Resupply / Food"];
+// Mileage sheet row -> resupply stop index (DATA.resupplyStops).
+var MIL_RESUPPLY_ROWS = {"6":0,"16":1,"30":2,"43":3,"55":4,"70":5,"79":6,"89":7,"111":8,"124":9,"126":10,"132":11,"160":12,"188":13,"195":14,"224":15,"235":16,"260":17,"294":18,"300":19,"305":20,"327":21,"340":22,"352":23,"358":24,"375":25,"389":26,"413":27,"434":28,"462":29,"478":30,"492":31,"507":32,"521":33,"534":34,"550":35,"561":36,"571":37,"581":38,"604":39,"624":40,"645":41,"659":42,"683":43,"692":44};
+function milResupplyIdx(r) {
+  if (!r || r.k === "gear_note" || r.k === "summary" || r.k === "section_header" || r.k === "header") return -1;
+  return Object.prototype.hasOwnProperty.call(MIL_RESUPPLY_ROWS, String(r.r)) ? MIL_RESUPPLY_ROWS[String(r.r)] : -1;
+}
 function renderMileage() {
   var M = DATA.mileage || {rows: [], sections: [], headers: []};
   var q = String(state.mileageQuery || "").trim().toLowerCase();
   var daysOnly = !!state.mileageDaysOnly;
   var html = '<h2>Daily Mileage</h2>'
-    + '<div class="sub-text" style="margin-bottom:3px;">' + esc(String(M.sheet || "Daily mileage new").trim()) + ' • swipe sideways for all columns</div>'
+    + '<div class="sub-text" style="margin-bottom:3px;">' + esc(String(M.sheet || "Daily mileage new").trim()) + ' • swipe sideways for all columns • tap a marked resupply row to open Store</div>'
     + renderActualPanel("mileage");
   var AC = actCompute();
   var hereRow = AC ? actClosestRow(AC.mm) : null;
@@ -1641,7 +1680,7 @@ function renderMileage() {
   var vis = [];
   for (var i = 0; i < M.rows.length; i++) {
     var r = M.rows[i];
-    if (daysOnly && !(r.k === "day" || r.k === "rest_day" || r.k === "section_header" || r.k === "gear_note" || r.k === "header")) continue;
+    if (daysOnly && milResupplyIdx(r) < 0 && !(r.k === "day" || r.k === "rest_day" || r.k === "section_header" || r.k === "gear_note" || r.k === "header")) continue;
     var hit = q && milRowText(r).indexOf(q) !== -1;
     if (q && !hit && r.k !== "section_header") continue;
     if (q && r.k === "section_header" && !hit) {
@@ -1658,7 +1697,13 @@ function renderMileage() {
     var r2 = vis[v2].r;
     var idAttr = ' id="mr-' + r2.r + (r2.k === "gear_note" ? "-gear" : "") + '"';
     var isHere = hereRow !== null && r2.r === hereRow && r2.k !== "gear_note";
-    html += '<tr class="k-' + esc(r2.k) + (r2.e ? " mil-day-end" : "") + (vis[v2].hit ? " mil-hit" : "") + (isHere ? " mil-here" : "") + '" data-row="' + r2.r + '"' + idAttr + '>';
+    var rsIdx = milResupplyIdx(r2);
+    var rsAttrs = "";
+    if (rsIdx >= 0 && DATA.resupplyStops[rsIdx]) {
+      var rs = DATA.resupplyStops[rsIdx];
+      rsAttrs = ' data-act="mileage-stop" data-idx="' + rsIdx + '" tabindex="0" aria-label="Open Resupply Day ' + (actDayNum(rs.day) || 1) + ', ' + esc(actShortName(rs.town)) + ' in Store"';
+    }
+    html += '<tr class="k-' + esc(r2.k) + (r2.e ? " mil-day-end" : "") + (vis[v2].hit ? " mil-hit" : "") + (isHere ? " mil-here" : "") + (rsAttrs ? " mil-resupply" : "") + '" data-row="' + r2.r + '"' + idAttr + rsAttrs + '>';
     if (r2.k === "gear_note") {
       // gear note spans the whole row so it stays readable with the narrow Date column
       html += '<td class="mc-A mil-gear" colspan="8"><span class="mil-gear-txt">⚙ ' + esc(r2.c[0]) + '</span></td>';
@@ -1678,7 +1723,8 @@ function renderMileage() {
       if (c === 3 && txt.trim() && !milIsNum(txt)) cls += ' mil-left';
       var cs = (c === 4 && eSpan === 5) ? ' colspan="5"' : '';
       if (c === 4 && eSpan === 5) cls += ' mil-secdesc';
-      html += '<td class="' + cls + '"' + cs + '>' + (cellHtml !== null ? cellHtml : esc(txt)) + (isHere && c === 0 ? '<span class="mil-here-tag">YOU ARE HERE</span>' : '') + '</td>';
+      var rsTag = rsAttrs && c === 5 ? '<span class="mil-resupply-tag">Resupply Day ' + (actDayNum(DATA.resupplyStops[rsIdx].day) || 1) + ' › Store</span>' : '';
+      html += '<td class="' + cls + '"' + cs + '>' + rsTag + (cellHtml !== null ? cellHtml : esc(txt)) + (isHere && c === 0 ? '<span class="mil-here-tag">YOU ARE HERE</span>' : '') + '</td>';
     }
     html += '</tr>';
   }
@@ -1789,6 +1835,15 @@ function actShortName(town) {
 }
 function actActive() { return !!(state.actual && actNum(state.actual.mm) !== null); }
 
+function actAutoPace(mm, day) {
+  var planned = actPaceForMM(Math.max(0, Number.isFinite(mm) ? mm : 0));
+  if (!Number.isFinite(planned) || planned <= 0) planned = 10;
+  if (!Number.isFinite(day) || day <= 1) return {pace: planned, note: "Planned pace (Day 1)"};
+  var avg = mm / (day - 1);
+  if (!Number.isFinite(avg) || avg < 1 || avg > 40) return {pace: planned, note: "Planned pace used because the calculated average is outside 1–40 mi/d"};
+  return {pace: avg, note: "Auto: " + actFmt(mm) + " mi ÷ " + (day - 1) + " finished day" + (day - 1 === 1 ? "" : "s")};
+}
+
 function actCompute() {
   if (!actActive()) return null;
   var A = state.actual;
@@ -1796,7 +1851,8 @@ function actCompute() {
   var P = actPlan();
   var day = actNum(A.day); if (day === null || day < 1) day = actNearestDay(mm);
   day = Math.round(day);
-  var pace = actNum(A.pace); if (pace === null || pace <= 0) pace = actPaceForMM(mm);
+  var autoPace = actAutoPace(mm, day);
+  var pace = autoPace.pace;
   var stops = DATA.resupplyStops;
   var nextIdx = -1, prevIdx = 0;
   for (var i = 0; i < stops.length; i++) {
@@ -1810,7 +1866,7 @@ function actCompute() {
   if (mm > pd.endMM + 0.001) { diff = mm - pd.endMM; where = "ahead"; }
   else if (mm < pd.startMM - 0.001) { diff = mm - pd.startMM; where = "behind"; }
   var out = {
-    mm: mm, day: day, pace: pace, planDay: pd, diff: diff, where: where,
+    mm: mm, day: day, pace: pace, paceNote: autoPace.note, planDay: pd, diff: diff, where: where,
     daysVs: diff / pace, nextIdx: nextIdx, prevIdx: prevIdx,
     recalc: {}, delta: 0, finishDay: P.finishDay
   };
@@ -1852,22 +1908,23 @@ function actPosText(C) {
 
 function renderActualPanel(where) {
   var A = state.actual || {};
-  if (!actActive()) {
-    return '<div class="card act-bar" id="act-panel-' + where + '">'
-      + '<label class="act-lbl" for="act-mm-' + where + '">Actual MM</label>'
-      + '<input class="act-in" type="number" inputmode="decimal" min="0" max="2660" step="0.1" id="act-mm-' + where + '" data-actf="mm" placeholder="e.g. 15.5">'
-      + '<button class="btn-acc act-btn" data-act="actual-update" data-where="' + where + '">Update</button>'
-      + '</div>';
-  }
-  var C = actCompute();
-  var h = '<div class="card act-panel card-accent" id="act-panel-' + where + '">';
-  h += '<div class="act-head"><b>Actual Trail Position</b><span class="meta-text">MM ' + actFmt(C.mm) + ' \u2022 Day ' + C.day + ' \u2022 ' + esc(actDateLong(C.day)) + '</span></div>';
-  h += '<div class="act-grid">'
-    + '<label>Actual MM<input class="act-in" type="number" inputmode="decimal" min="0" max="2660" step="0.1" data-actf="mm" value="' + actFmt(C.mm) + '"></label>'
-    + '<label>On Day #<input class="act-in" type="number" inputmode="numeric" min="1" max="200" step="1" data-actf="day" value="' + C.day + '"></label>'
-    + '<label>Food Left (d)<input class="act-in" type="number" inputmode="decimal" min="0" max="30" step="0.5" data-actf="food" placeholder="auto" value="' + (actNum(A.food) !== null ? actFmt(actNum(A.food)) : "") + '"></label>'
-    + '<label>Pace (mi/d)<input class="act-in" type="number" inputmode="decimal" min="1" max="40" step="0.5" data-actf="pace" value="' + actFmt(C.pace) + '"></label>'
+  var active = actActive();
+  var C = active ? actCompute() : null;
+  var h = '<div class="card act-panel act-panel-v44 card-accent" id="act-panel-' + where + '">';
+  h += '<div class="act-head"><b>Actual Trail Position</b>'
+    + (active ? '<span class="meta-text">MM ' + actFmt(C.mm) + ' \u2022 Day ' + C.day + ' \u2022 ' + esc(actDateLong(C.day)) + '</span>' : '')
     + '</div>';
+  h += '<div class="act-primary">'
+    + '<label for="act-mm-' + where + '">Actual MM<input class="act-in" type="number" inputmode="decimal" min="0" max="2660" step="0.1" id="act-mm-' + where + '" data-actf="mm" placeholder="e.g. 15.5" value="' + (active ? actFmt(C.mm) : '') + '"></label>'
+    + '<label for="act-day-' + where + '">Start on Day #<input class="act-in" type="number" inputmode="numeric" min="1" max="200" step="1" id="act-day-' + where + '" data-actf="day" placeholder="Auto from MM" value="' + (active ? C.day : '') + '"></label>'
+    + '</div>'
+    + '<button class="btn-acc act-update" type="button" data-act="actual-update" data-where="' + where + '">Update</button>'
+    + '<div class="act-error sub-text" id="act-error-' + where + '" role="alert"></div>';
+  if (!active) return h + '</div>';
+  h += '<div class="act-secondary">'
+    + '<label>Food Left (d)<input class="act-in" type="number" inputmode="decimal" min="0" max="30" step="0.5" data-actf="food" placeholder="auto" value="' + (actNum(A.food) !== null ? actFmt(actNum(A.food)) : "") + '"></label>'
+    + '<div>Pace (mi/d)<output class="act-pace" id="act-pace-' + where + '" aria-label="Automatically calculated pace">' + actFmt(C.pace) + '</output></div>'
+    + '</div><div class="sub-text act-pace-note">' + esc(C.paceNote) + '</div>';
   h += '<div class="act-sum">';
   h += '<div class="act-line"><span class="meta-text">VS PLAN</span> <span class="badge ' + (C.where === "ahead" ? "badge-ok" : (C.where === "behind" ? "badge-warn" : "badge-blue")) + '">' + esc(actPosText(C)) + '</span></div>';
   if (C.next) {
@@ -1881,7 +1938,7 @@ function renderActualPanel(where) {
     var verdict = fd >= -0.001 ? (fd > 0.001 ? "+" + actFmt(fd) + "d cushion" : "enough (0d cushion)") : "Short " + actFmt(-fd) + "d \u2014 ration or bail/resupply";
     h += '<div class="act-line"><span class="meta-text">FOOD</span> Food left: <b>' + actFmt(F.left) + 'd</b>' + (F.entered ? "" : ' <span class="sub-text">(est.: ' + F.carry + 'd carry from ' + esc(F.prevName) + ' Day ' + F.prevDep + ')</span>')
       + ' vs Needed to ' + esc(N.name) + ': <b>' + N.whole + 'd</b> <span class="badge ' + cls + '">' + esc(verdict) + '</span></div>';
-    var synced = Number(state.targetDays) === N.whole;
+    var synced = !storeViewingLeg() && Number(state.targetDays) === N.whole;
     h += '<div class="act-btns">'
       + '<button class="btn-acc act-btn" data-act="actual-use-store">Use ' + N.whole + 'd in Store' + (synced ? ' \u2713' : '') + '</button>'
       + '<button class="btn-ghost act-btn" data-act="actual-reset">Reset to Plan</button>'
@@ -1904,15 +1961,13 @@ function actCommit(field, raw, where) {
     var wasSet = actActive();
     A.mm = actR1(v);
     if (!wasSet || actNum(A.day) === null) A.day = actNearestDay(A.mm);
-    if (!A.paceManual || actNum(A.pace) === null) A.pace = actPaceForMM(A.mm);
   } else if (field === "day") {
     if (v === null) return false;
     A.day = Math.max(1, Math.min(200, Math.round(v)));
   } else if (field === "food") {
     A.food = v === null ? null : Math.max(0, v);
-  } else if (field === "pace") {
-    if (v === null || v <= 0) { A.paceManual = false; A.pace = actActive() ? actPaceForMM(Number(A.mm)) : null; }
-    else { A.pace = v; A.paceManual = true; }
+  } else {
+    return false; // Pace is always calculated automatically.
   }
   state.actualStoreSync = null;
   state.actualDaysManual = false;
@@ -1935,7 +1990,7 @@ function actClosestRow(mm) {
 }
 
 function syncActualTargetDays() {
-  var C = actCompute();
+  var C = storeCompute();
   if (!C || !C.next) return;
   if (state.actualDaysManual) return;
   state.targetDays = Math.max(1, C.next.whole);
@@ -1995,6 +2050,47 @@ function render() {
   });
 }
 
+function restoreLiveStore() {
+  if (!state.storeViewLeg) return;
+  var saved = state.storeViewLeg;
+  state.storeViewLeg = null;
+  ["selectedStopIdx", "targetDays", "actualStoreSync", "actualDaysManual", "packTweak", "packTweakKey"].forEach(function(k) {
+    if (Object.prototype.hasOwnProperty.call(saved, k) && saved[k] !== undefined) state[k] = saved[k];
+  });
+}
+
+function openStoreLeg(idx, navigate) {
+  var st = DATA.resupplyStops[idx];
+  if (!st) return;
+  if (actActive()) {
+    if (!storeViewingLeg()) {
+      syncActualTargetDays();
+      state.storeViewLeg = {
+        selectedStopIdx: state.selectedStopIdx,
+        targetDays: state.targetDays,
+        actualStoreSync: state.actualStoreSync === undefined ? null : state.actualStoreSync,
+        actualDaysManual: !!state.actualDaysManual,
+        packTweak: JSON.parse(JSON.stringify(state.packTweak || {})),
+        packTweakKey: state.packTweakKey === undefined ? null : state.packTweakKey
+      };
+    }
+  } else {
+    state.storeViewLeg = null;
+    state.actualStoreSync = null;
+    state.actualDaysManual = false;
+  }
+  state.selectedStopIdx = idx;
+  state.targetDays = st.estDays || 4;
+  state.showStopPicker = false;
+  packClearTweaks();
+  if (navigate) {
+    state.tab = "store";
+    state.kitEdit = null;
+    state.kitEditReturn = null;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+}
+
 document.addEventListener("click", function(e) {
   var nav = e.target.closest(".nav-btn");
   if (nav) {
@@ -2012,11 +2108,18 @@ document.addEventListener("click", function(e) {
 
   if (act === "actual-update") {
     var w = btn.dataset.where || "store";
-    var inp = document.getElementById("act-mm-" + w);
-    if (inp && actCommit("mm", inp.value, w)) { saveState(); render(); }
+    submitActualPanel(w);
+    return;
+  }
+  if (act === "back-live") {
+    restoreLiveStore();
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "instant" });
     return;
   }
   if (act === "actual-reset") {
+    state.storeViewLeg = null;
     state.actual = null;
     state.actualStoreSync = null;
     state.actualDaysManual = false;
@@ -2028,6 +2131,7 @@ document.addEventListener("click", function(e) {
   if (act === "actual-use-store") {
     var CU = actCompute();
     if (CU && CU.next) {
+      restoreLiveStore();
       state.targetDays = CU.next.whole;
       state.actualStoreSync = CU.next.whole;
       state.actualDaysManual = false;
@@ -2073,28 +2177,8 @@ document.addEventListener("click", function(e) {
     state.baseWeightEdit = false;
   }
   else if (act === "toggle-booster") state.booster = !state.booster;
-  else if (act === "toggle-stop-picker") state.showStopPicker = !state.showStopPicker;
-  else if (act === "pick-stop") {
-    var idx = Number(btn.dataset.idx);
-    state.selectedStopIdx = idx;
-    state.targetDays = DATA.resupplyStops[idx].estDays || 4;
-    state.showStopPicker = false;
-    state.actual = null;
-    state.actualStoreSync = null;
-    state.actualDaysManual = false;
-    packClearTweaks();
-  }
-  else if (act === "shop-stop") {
-    var idx2 = Number(btn.dataset.idx);
-    state.selectedStopIdx = idx2;
-    state.targetDays = DATA.resupplyStops[idx2].estDays || 4;
-    state.actual = null;
-    state.actualStoreSync = null;
-    state.actualDaysManual = false;
-    packClearTweaks();
-    state.showStopPicker = false;
-    state.tab = "store";
-    window.scrollTo({ top: 0, behavior: "instant" });
+  else if (act === "pick-stop" || act === "shop-stop" || act === "mileage-stop") {
+    openStoreLeg(Number(btn.dataset.idx), act !== "pick-stop");
   }
   else if (act === "pack-reset-auto") { packClearTweaks(); state.confirmReset = false; }
   else if (act === "kit-open") {
@@ -2167,6 +2251,43 @@ document.addEventListener("click", function(e) {
   render();
 });
 
+function submitActualPanel(where) {
+  var inp = document.getElementById("act-mm-" + where);
+  var dayInp = document.getElementById("act-day-" + where);
+  var err = document.getElementById("act-error-" + where);
+  if (!inp || !dayInp) return false;
+  var mmRaw = String(inp.value).replace(",", ".").trim();
+  var dayRaw = String(dayInp.value).replace(",", ".").trim();
+  var mm = actNum(mmRaw), day = actNum(dayRaw);
+  if (inp.validity.badInput || mm === null) {
+    if (err) err.textContent = "Enter your Actual MM.";
+    inp.focus();
+    return false;
+  }
+  if (dayInp.validity.badInput || (dayRaw !== "" && (day === null || day < 1 || day > 200 || Math.round(day) !== day))) {
+    if (err) err.textContent = "Enter a whole Start on Day # from 1 to 200, or leave it blank to use the planned day.";
+    dayInp.focus();
+    return false;
+  }
+  var foodInp = document.querySelector('#act-panel-' + where + ' [data-actf="food"]');
+  var foodValue = foodInp ? actNum(String(foodInp.value).replace(",", ".")) : null;
+  var wasSet = actActive();
+  restoreLiveStore();
+  if (!state.actual) state.actual = { mm: null, day: null, food: null };
+  var A = state.actual;
+  A.mm = actR1(Math.max(0, Math.min(2660, mm)));
+  if (day !== null) A.day = day;
+  else if (!wasSet || actNum(A.day) === null || dayRaw === "") A.day = actNearestDay(A.mm);
+  if (foodInp && wasSet) A.food = foodValue === null ? null : Math.max(0, foodValue);
+  delete A.pace;
+  delete A.paceManual;
+  state.actualStoreSync = null;
+  state.actualDaysManual = false;
+  saveState();
+  render();
+  return true;
+}
+
 document.addEventListener("change", function(e) {
   var el = e.target;
   if (el && el.id === "base-weight-input") {
@@ -2178,12 +2299,51 @@ document.addEventListener("change", function(e) {
     return;
   }
   if (!el || !el.dataset || !el.dataset.actf) return;
-  var where = (el.closest("[id^='act-panel-']") || {id: ""}).id.replace("act-panel-", "");
-  if (actCommit(el.dataset.actf, el.value, where)) { saveState(); render(); }
-  else render();
+  var panel = el.closest("[id^='act-panel-']");
+  var where = (panel || {id: ""}).id.replace("act-panel-", "");
+  // Primary fields are saved together by Update; moving between them must not re-render.
+  if (el.dataset.actf !== "food") return;
+  restoreLiveStore();
+  actCommit(el.dataset.actf, el.value, where);
+  saveState();
+  // Defer re-rendering so a tap that blurs Food Left can still activate its button.
+  setTimeout(function() {
+    var current = document.getElementById("act-panel-" + where);
+    var drafts = null, focusField = null;
+    if (current && actActive()) {
+      var C = actCompute();
+      var mm = current.querySelector('[data-actf="mm"]');
+      var day = current.querySelector('[data-actf="day"]');
+      if (mm && day) {
+        drafts = {mm: mm.value, day: day.value};
+        if (document.activeElement && current.contains(document.activeElement)) focusField = document.activeElement.dataset.actf || null;
+      }
+    }
+    render();
+    var next = document.getElementById("act-panel-" + where);
+    if (next && drafts) {
+      next.querySelector('[data-actf="mm"]').value = drafts.mm;
+      next.querySelector('[data-actf="day"]').value = drafts.day;
+      if (focusField) {
+        var f = next.querySelector('[data-actf="' + focusField + '"]');
+        if (f) f.focus({preventScroll:true});
+      }
+    }
+  }, 150);
 });
 document.addEventListener("keydown", function(e) {
-  if (e.key === "Enter" && e.target && e.target.dataset && e.target.dataset.actf) { e.target.blur(); }
+  if (e.key === "Enter" && e.target && e.target.dataset && e.target.dataset.actf) {
+    if (e.target.dataset.actf === "mm" || e.target.dataset.actf === "day") {
+      e.preventDefault();
+      var panel = e.target.closest("[id^='act-panel-']");
+      if (panel) submitActualPanel(panel.id.replace("act-panel-", ""));
+    } else e.target.blur();
+    return;
+  }
+  if ((e.key === "Enter" || e.key === " ") && e.target && e.target.matches && e.target.matches('tr[data-act="mileage-stop"]')) {
+    e.preventDefault();
+    e.target.click();
+  }
 });
 
 render();
