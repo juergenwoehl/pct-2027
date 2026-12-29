@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v55</title>
+<title>PCT 2027 — v56</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -500,7 +500,7 @@ table.mil tr.mil-resupply:focus-visible td{outline:1px solid var(--blue);outline
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v55</div>
+    <div class="app-ver">v56</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -516,7 +516,7 @@ table.mil tr.mil-resupply:focus-visible td{outline:1px solid var(--blue);outline
   </div>
   <div class="nav-row-2">
     <button class="nav-btn" data-tab="meals">Meals</button>
-    <button class="nav-btn" data-tab="lists">Lists</button>
+    <button class="nav-btn" data-tab="lists">Shopping List</button>
   </div>
 </nav>
 
@@ -1621,7 +1621,7 @@ function renderBoxes() {
 function renderDates() {
   var AC = actCompute();
   var html = '<h2>2027 Resupply &amp; Dates</h2>'
-    + '<div class="sub-text" style="margin-bottom:4px;">2027 Resupply &amp; Dates (v20)</div>'
+    + '<div class="sub-text" style="margin-bottom:4px;">2027 Resupply &amp; Dates</div>'
     + renderActualPanel("dates");
   if (AC) {
     var P0 = actPlan();
@@ -1630,7 +1630,7 @@ function renderDates() {
       + (AC.delta ? ' <span class="badge ' + (AC.delta > 0 ? 'badge-warn' : 'badge-ok') + '">' + (AC.delta > 0 ? '+' : '\u2212') + Math.abs(AC.delta) + 'd vs plan</span>' : ' <span class="badge badge-ok">on plan</span>')
       + '</div></div>';
   }
-    + '<input class="search-input" type="search" id="resupply-search" placeholder="Search town, date, box..." value="' + esc(state.resupplyQuery) + '">';
+  html += '<input class="search-input" type="search" id="resupply-search" placeholder="Search town, date, box..." value="' + esc(state.resupplyQuery) + '">';
   var q = state.resupplyQuery.trim().toLowerCase();
   var lastSec = "";
   for (var i = 0; i < DATA.resupplyStops.length; i++) {
@@ -1682,7 +1682,7 @@ function renderMeals() {
   }
   var n = DATA.mealDays.length || 7;
   var html = '<h2>7-Day Meal Rotation</h2>'
-    + '<div class="sub-text" style="margin-bottom:4px;">7-Day Meal Rotation (v20)</div>'
+    + '<div class="sub-text" style="margin-bottom:4px;">7-Day Meal Rotation</div>'
     + '<div class="card"><button class="btn-full ' + (state.booster ? "btn-warn" : "btn-ghost") + '" data-act="toggle-booster">'
     + '20-Mi Booster: ' + (state.booster ? "ON (Tahoe+)" : "OFF (SoCal/Sierra)")
     + '</button></div>'
@@ -1776,7 +1776,7 @@ function renderMeals() {
 
 function renderShoppingList(items, mapKey, queryKey, inputId, subtitle) {
   var q = (state[queryKey] || "").trim().toLowerCase();
-  var html = '<div class="sub-text" style="margin-bottom:4px;">' + esc(subtitle) + '</div>'
+  var html = (subtitle ? '<div class="sub-text" style="margin-bottom:4px;">' + esc(subtitle) + '</div>' : '')
     + '<input class="search-input" type="search" id="' + inputId + '" placeholder="Search item, brand, avoid..." value="' + esc(state[queryKey]) + '">';
   var lastPart = "";
   for (var i = 0; i < items.length; i++) {
@@ -1803,9 +1803,9 @@ function renderShoppingList(items, mapKey, queryKey, inputId, subtitle) {
 }
 
 function renderLists() {
-  var html = '<h2>Master List</h2>'
+  var html = '<h2>Shopping List</h2>'
     + '<div class="sub-text" style="margin-bottom:4px;">Day 1 breakfast is served at Campo (excluded from Start Kit).</div>';
-  html += renderShoppingList(DATA.masterV21, "checkedMaster21", "master21Query", "master21-search", "Master Shopping List — Bulk & Town List");
+  html += renderShoppingList(DATA.masterV21, "checkedMaster21", "master21Query", "master21-search", "");
   return html;
 }
 
