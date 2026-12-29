@@ -760,8 +760,8 @@ function kitLatestPicked(ctx) {
   }
   return latest;
 }
-// Start Kit whey (fp_12) and matching electrolytes (fp_41) are for Days 2 and 3; none is used on Day 1.
-function startKitSkipDay1(it) { return it && (it.id === "fp_12" || it.id === "fp_41"); }
+// Start Kit whey (fp_12) is for Days 2 and 3; none is used on Day 1. Electrolytes keep the original countdown.
+function startKitSkipDay1(it) { return it && it.id === "fp_12"; }
 function startKitEatenFor(it, eaten) {
   eaten = Math.max(0, Number(eaten) || 0);
   return startKitSkipDay1(it) ? Math.max(0, eaten - 1) : eaten;
