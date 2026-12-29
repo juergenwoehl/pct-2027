@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v44</title>
+<title>PCT 2027 — v45</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -464,7 +464,9 @@ table.mil tr.mil-here td:first-child{box-shadow:inset 3px 0 0 var(--blue);}
 .wt-controls{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:4px;}
 .wt-pill{font-size:8.5px;font-weight:700;padding:3px 6px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;min-height:22px;line-height:1.2;}
 .wt-pill.on{background:var(--acc);color:#fff;border-color:var(--acc);}
-.wt-link{font-size:8.5px;font-weight:700;margin-left:2px;}
+#planned-weight-btn.on,.wt-pill.on[data-act="water-set"]{color:#000;}
+.wt-link{font-size:8.5px;font-weight:700;margin-left:2px;color:#fff;}
+a.wt-link:link,a.wt-link:visited,a.wt-link:hover,a.wt-link:active,a.wt-link:focus{color:#fff;}
 .wt-in{width:52px;font-size:11px;padding:2px 4px;min-height:22px;}
 
 /* v44: primary live-position controls and tappable resupply rows */
@@ -498,7 +500,7 @@ table.mil tr.mil-resupply:focus-visible td{outline:1px solid var(--blue);outline
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v44</div>
+    <div class="app-ver">v45</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -1182,7 +1184,6 @@ function renderWeightStrip() {
   for (var w = 0; w < opts.length; w++) {
     var L = opts[w];
     var label = L + "L";
-    if (L === waterL && L > 0) label += " +" + (L * 2.20462).toFixed(1) + " lb";
     html += '<button class="wt-pill' + (L === waterL ? " on" : "") + '" data-act="water-set" data-l="' + L + '" type="button">' + label + '</button>';
   }
   html += '</div></div>';
