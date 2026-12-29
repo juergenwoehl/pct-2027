@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v50</title>
+<title>PCT 2027 — v51</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -500,7 +500,7 @@ table.mil tr.mil-resupply:focus-visible td{outline:1px solid var(--blue);outline
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v50</div>
+    <div class="app-ver">v51</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -571,6 +571,16 @@ var state = loadState();
   if (state.stopLayoutV37) return;
   if (typeof state.selectedStopIdx === "number" && state.selectedStopIdx >= 6) state.selectedStopIdx += 1;
   state.stopLayoutV37 = true;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+})();
+// v51: clear any stale manual Days-to-Next-Resupply override carried over from pre-v50 pace-based math.
+(function () {
+  if (state.daysSyncV51) return;
+  if (state.actual && state.actual.mm !== null && state.actual.mm !== undefined && !state.storeViewLeg && state.actualDaysManual) {
+    state.actualDaysManual = false;
+    state.actualStoreSync = null;
+  }
+  state.daysSyncV51 = true;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 })();
 
@@ -2050,8 +2060,7 @@ function renderActualPanel(where) {
     var N = C.next;
     h += '<div class="act-line"><span class="meta-text">NEXT STOP</span> <b>' + esc(N.name) + '</b> (MM ' + actFmt(N.mm) + ') \u2022 ' + actFmt(N.miles) + ' mi \u2022 <b>' + N.whole + 'd</b> <span class="sub-text">(' + (C.mm === 0
       ? (C.day === 1 ? 'per planned start schedule' : 'estimated per plan')
-      : actFmt(N.exact) + 'd at ' + actFmt(C.pace) + ' mi/d'
-        + (N.planDays !== null ? '; plan stretch ' + N.planDays + 'd' : '')) + ')</span></div>';
+      : actFmt(N.exact) + 'd per plan') + ')</span></div>';
     h += '<div class="act-line sub-text">Reach ~Day ' + (C.day + N.whole - 1) + ' \u2022 leave Day ' + N.recalcDay + ' ' + esc(actDateLong(N.recalcDay)) + ' <span class="act-plan">(Plan: Day ' + N.planDay + ' \u00b7 ' + esc(actDateLong(N.planDay)) + ')</span></div>';
     var F = C.food;
     var fd = F.diff;
