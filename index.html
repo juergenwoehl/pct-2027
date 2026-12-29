@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v45</title>
+<title>PCT 2027 — v46</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -500,7 +500,7 @@ table.mil tr.mil-resupply:focus-visible td{outline:1px solid var(--blue);outline
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v45</div>
+    <div class="app-ver">v46</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -650,6 +650,16 @@ function storeViewingLeg() {
 function storeLiveActive() { return actActive() && !storeViewingLeg(); }
 function storeCompute() { return storeViewingLeg() ? null : actCompute(); }
 
+// Before the first mile, Day 1 uses the same Store state as the planned Day 1 start.
+function storeAtStart() {
+  if (!storeLiveActive()) return false;
+  var C = actCompute();
+  return !!(C && C.mm === 0 && C.day === 1);
+}
+function storeStartKitMode() {
+  return storeAtStart() && actNum(state.actual.food) === null;
+}
+
 function packBasisKey() {
   var C = storeCompute();
   if (C) {
@@ -734,6 +744,7 @@ function kitShortTown(key) {
 function kitResetLabel(key) { return key === "start" ? "Reset Start Kit" : "Reset Box"; }
 // Day 1 Start Day selected (no Actual MM, My Pack mode): +/- edits the Start Kit baseline directly.
 function packDay1KitEdit() {
+  if (storeStartKitMode()) return state.storeMode !== "shop";
   if (storeLiveActive()) return false;
   if (state.storeMode === "shop") return false;
   var idx = state.selectedStopIdx < 0 ? 0 : state.selectedStopIdx;
@@ -786,7 +797,7 @@ function packStopDay(idx) {
 // v21: after a mail box pickup (Start picker at/after the pickup stop, or Actual MM at/past it),
 // My Pack = that box's (edited) contents - days since pickup * perDay, plus leftovers of earlier kits/boxes.
 function packBasis() {
-  var C = storeCompute();
+  var C = storeStartKitMode() ? null : storeCompute();
   var kitEaten;
   var ctx;
   if (C) {
@@ -800,7 +811,7 @@ function packBasis() {
     }
     ctx = { actual: true, mm: C.mm, day: C.day, idx: C.prevIdx };
   } else {
-    var idx = state.selectedStopIdx;
+    var idx = storeStartKitMode() ? 0 : state.selectedStopIdx;
     if (idx < 0) idx = 0;
     kitEaten = Math.max(0, packStopDay(idx) - 1);
     ctx = { actual: false, mm: 0, day: packStopDay(idx), idx: idx };
@@ -932,8 +943,8 @@ function packAutoNote() {
 // While that kit is still complete (0 days eaten, nothing reduced below the packed Start Kit),
 // Shop shows 0 items to buy. Later stops, and a Start Kit the user reduced, keep the normal gap math.
 function shopStartKitComplete() {
-  if (storeLiveActive()) return false;
-  var idx = state.selectedStopIdx < 0 ? 0 : state.selectedStopIdx;
+  if (storeLiveActive() && !storeStartKitMode()) return false;
+  var idx = storeStartKitMode() ? 0 : (state.selectedStopIdx < 0 ? 0 : state.selectedStopIdx);
   if (idx !== 0) return false;
   var B = packBasis();
   if (!B || B.mode !== "kit" || (B.eaten || 0) > 0.001) return false;
@@ -1201,7 +1212,7 @@ function renderStore() {
   if (CT && CT.next) {
     tgtNote = '<div class="tgt-note" id="target-days-note">' + (state.actualDaysManual && Number(state.targetDays) !== CT.next.whole
       ? "Manual (auto from MM " + actFmt(CT.mm) + ": " + CT.next.whole + "d)"
-      : "Auto from MM " + actFmt(CT.mm)) + '</div>';
+      : (CT.mm === 0 ? "Planned" : "Auto from MM " + actFmt(CT.mm))) + '</div>';
   }
 
   var fishOver = m.fishCount > 3;
@@ -1839,6 +1850,7 @@ function actActive() { return !!(state.actual && actNum(state.actual.mm) !== nul
 function actAutoPace(mm, day) {
   var planned = actPaceForMM(Math.max(0, Number.isFinite(mm) ? mm : 0));
   if (!Number.isFinite(planned) || planned <= 0) planned = 10;
+  if (mm === 0) return {pace: planned, note: "No miles walked yet"};
   if (!Number.isFinite(day) || day <= 1) return {pace: planned, note: "Planned pace (Day 1)"};
   var avg = mm / (day - 1);
   if (!Number.isFinite(avg) || avg < 1 || avg > 40) return {pace: planned, note: "Planned pace used because the calculated average is outside 1–40 mi/d"};
@@ -1876,6 +1888,10 @@ function actCompute() {
     var miles = Math.max(0, nMM - mm);
     var exact = miles / pace;
     var whole = Math.max(miles > 0.001 ? 1 : 0, Math.ceil(exact - 0.001));
+    if (mm === 0 && day === 1) {
+      whole = actNum(stops[0].estDays) || 2;
+      exact = whole;
+    }
     var nPlanDay = actDayNum(stops[nextIdx].day) || 1;
     var nRecalc = day + whole;
     out.next = { idx: nextIdx, mm: nMM, name: actShortName(stops[nextIdx].town), miles: miles, exact: exact, whole: whole,
@@ -1924,14 +1940,16 @@ function renderActualPanel(where) {
   if (!active) return h + '</div>';
   h += '<div class="act-secondary">'
     + '<label>Food Left (d)<input class="act-in" type="number" inputmode="decimal" min="0" max="30" step="0.5" data-actf="food" placeholder="auto" value="' + (actNum(A.food) !== null ? actFmt(actNum(A.food)) : "") + '"></label>'
-    + '<div>Pace (mi/d)<output class="act-pace" id="act-pace-' + where + '" aria-label="Automatically calculated pace">' + actFmt(C.pace) + '</output></div>'
+    + '<div>Pace (mi/d)<output class="act-pace" id="act-pace-' + where + '" aria-label="Automatically calculated pace">' + actFmt(C.mm === 0 ? 0 : C.pace) + '</output></div>'
     + '</div><div class="sub-text act-pace-note">' + esc(C.paceNote) + '</div>';
   h += '<div class="act-sum">';
   h += '<div class="act-line"><span class="meta-text">VS PLAN</span> <span class="badge ' + (C.where === "ahead" ? "badge-ok" : (C.where === "behind" ? "badge-warn" : "badge-blue")) + '">' + esc(actPosText(C)) + '</span></div>';
   if (C.next) {
     var N = C.next;
-    h += '<div class="act-line"><span class="meta-text">NEXT STOP</span> <b>' + esc(N.name) + '</b> (MM ' + actFmt(N.mm) + ') \u2022 ' + actFmt(N.miles) + ' mi \u2022 <b>' + N.whole + 'd</b> <span class="sub-text">(' + actFmt(N.exact) + 'd at ' + actFmt(C.pace) + ' mi/d'
-      + (N.planDays !== null ? '; plan stretch ' + N.planDays + 'd' : '') + ')</span></div>';
+    h += '<div class="act-line"><span class="meta-text">NEXT STOP</span> <b>' + esc(N.name) + '</b> (MM ' + actFmt(N.mm) + ') \u2022 ' + actFmt(N.miles) + ' mi \u2022 <b>' + N.whole + 'd</b> <span class="sub-text">(' + (C.mm === 0
+      ? (C.day === 1 ? 'per planned start schedule' : 'estimated per plan')
+      : actFmt(N.exact) + 'd at ' + actFmt(C.pace) + ' mi/d'
+        + (N.planDays !== null ? '; plan stretch ' + N.planDays + 'd' : '')) + ')</span></div>';
     h += '<div class="act-line sub-text">Reach ~Day ' + (C.day + N.whole - 1) + ' \u2022 leave Day ' + N.recalcDay + ' ' + esc(actDateLong(N.recalcDay)) + ' <span class="act-plan">(Plan: Day ' + N.planDay + ' \u00b7 ' + esc(actDateLong(N.planDay)) + ')</span></div>';
     var F = C.food;
     var fd = F.diff;
