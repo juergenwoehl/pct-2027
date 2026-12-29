@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0e14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>PCT 2027 — v46</title>
+<title>PCT 2027 — v47</title>
 <style>
 :root{
   --bg:#0b0e14;
@@ -500,7 +500,7 @@ table.mil tr.mil-resupply:focus-visible td{outline:1px solid var(--blue);outline
 <header class="app-header">
   <div class="title-wrap">
     <h1 class="app-title">PCT 2027</h1>
-    <div class="app-ver">v46</div>
+    <div class="app-ver">v47</div>
   </div>
   <span class="offline-tag">OFFLINE</span>
 </header>
@@ -760,9 +760,16 @@ function kitLatestPicked(ctx) {
   }
   return latest;
 }
+// Start Kit whey (fp_12) and matching electrolytes (fp_41) are for Days 2 and 3; none is used on Day 1.
+function startKitSkipDay1(it) { return it && (it.id === "fp_12" || it.id === "fp_41"); }
+function startKitEatenFor(it, eaten) {
+  eaten = Math.max(0, Number(eaten) || 0);
+  return startKitSkipDay1(it) ? Math.max(0, eaten - 1) : eaten;
+}
 function kitLeftOf(srcIndex, it, ctx, kitEaten) {
   var L = kitSources();
   var eaten = srcIndex === 0 ? kitEaten : Math.max(0, ctx.day - kitSrcDay(L[srcIndex]));
+  if (srcIndex === 0) eaten = startKitEatenFor(it, eaten);
   if (isWholeItem(it)) return Math.max(0, evooWhole(kitQtyOf(L[srcIndex].key, it.id)) - evooEatenPkts(eaten, packRate(it)));
   return Math.max(0, kitQtyOf(L[srcIndex].key, it.id) - eaten * packRate(it));
 }
@@ -779,6 +786,7 @@ function kitCombinedAny(latest, ctx, kitEaten) {
 }
 
 function packKitLeft(it, eaten) {
+  eaten = startKitEatenFor(it, eaten);
   if (isWholeItem(it)) return Math.max(0, evooWhole(packKitQty(it)) - evooEatenPkts(eaten, packRate(it)));
   return Math.max(0, packKitQty(it) - eaten * packRate(it));
 }
